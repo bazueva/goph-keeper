@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package gophkeeper;
+
+option go_package = "github.com/bazueva/gophkeeper/proto";
+
+// AuthService предоставляет методы управления
+// регистрацией и аутентификацией пользователей.
+service AuthService {
+  // Register регистрирует нового пользователя.
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Refresh(RefreshRequest) returns (RefreshResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+}
+
+// RegisterRequest содержит данные для регистрации пользователя.
+message RegisterRequest {
+  string login = 1;
+  string password = 2;
+}
+
+// RegisterResponse содержит результат регистрации пользователя.
+message RegisterResponse {
+  int64 user_id = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+}
+
+// LoginRequest содержит данные для авторизации
+message LoginRequest {
+  string login = 1;
+  string password = 2;
+}
+
+// LoginResponse содержит результат авторизации
+message LoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+}
+
+// RefreshRequest содержит данные для обновления токенов
+message RefreshRequest {
+  string refresh_token = 1;
+}
+
+// RefreshResponse содержит результат обновления токенов
+message RefreshResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+}
+
+// LogoutRequest содержит данные для завершения сессии
+message LogoutRequest {
+}
+
+// LogoutResponse содержит результат завершения сессии
+message LogoutResponse {
+}
