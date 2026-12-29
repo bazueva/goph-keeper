@@ -21,9 +21,43 @@ type SessionService interface {
 	Logout(ctx context.Context, sessionID uuid.UUID) error
 }
 
+// VaultService описывает методы управления хранилищами.
+type VaultService interface {
+	CreateVault(
+		ctx context.Context,
+		userID int64,
+		encryptedKey []byte,
+		salt []byte,
+	) (entities.Vault, error)
+
+	GetVault(
+		ctx context.Context,
+		userID int64,
+	) (entities.Vault, error)
+}
+
+// UserDataService описывает методы управления данными пользователя.
+type UserDataService interface {
+	CreateUserData(
+		ctx context.Context,
+		userID int64,
+		dataType entities.UserDataType,
+		encryptedData []byte,
+		nonce []byte,
+		binaryData []byte,
+	) (entities.UserData, error)
+
+	GetUserData(
+		ctx context.Context,
+		userID int64,
+		dataID uuid.UUID,
+	) (entities.UserData, error)
+}
 type app struct {
-	userService    UserService
-	sessionService SessionService
+	userService     UserService
+	sessionService  SessionService
+	vaultService    VaultService
+	userDataService UserDataService
 
 	logger *zap.Logger
 }
@@ -93,15 +127,74 @@ func (a *app) LoginUser(
 	return a.sessionService.CreateSession(ctx, userID)
 }
 
+// CreateVault создаёт хранилище пользователя.
+func (a *app) CreateVault(
+	ctx context.Context,
+	userID int64,
+	encryptedKey []byte,
+	salt []byte,
+) (entities.Vault, error) {
+	return a.vaultService.CreateVault(
+		ctx,
+		userID,
+		encryptedKey,
+		salt,
+	)
+}
+
+// GetVault возвращает хранилище пользователя.
+func (a *app) GetVault(
+	ctx context.Context,
+	userID int64,
+) (entities.Vault, error) {
+	return a.vaultService.GetVault(ctx, userID)
+}
+
+// CreateUserData создаёт запись в хранилище пользователя.
+func (a *app) CreateUserData(
+	ctx context.Context,
+	userID int64,
+	dataType entities.UserDataType,
+	encryptedData []byte,
+	nonce []byte,
+	binaryData []byte,
+) (entities.UserData, error) {
+	if _, err := a.vaultService.GetVault(ctx, userID); err != nil {
+		return entities.UserData{}, err
+	}
+
+	return a.userDataService.CreateUserData(
+		ctx,
+		userID,
+		dataType,
+		encryptedData,
+		nonce,
+		binaryData,
+	)
+}
+
+// GetUserData возвращает данные пользователя по идентификатору.
+func (a *app) GetUserData(
+	ctx context.Context,
+	userID int64,
+	dataID uuid.UUID,
+) (entities.UserData, error) {
+	return a.userDataService.GetUserData(ctx, userID, dataID)
+}
+
 // NewApp создаёт экземпляр приложения.
 func NewApp(
 	userService UserService,
 	sessionService SessionService,
+	vaultService VaultService,
+	userDataService UserDataService,
 	logger *zap.Logger,
 ) *app {
 	return &app{
-		userService:    userService,
-		sessionService: sessionService,
-		logger:         logger,
+		userService:     userService,
+		sessionService:  sessionService,
+		vaultService:    vaultService,
+		userDataService: userDataService,
+		logger:          logger,
 	}
 }

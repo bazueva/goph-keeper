@@ -1,4 +1,6 @@
-package grpchandlers
+// Package auth предоставляет gRPC-обработчики
+// регистрации и аутентификации пользователей.
+package auth
 
 import (
 	"context"
@@ -9,29 +11,53 @@ import (
 	"github.com/google/uuid"
 )
 
-// Application описывает методы приложения.
+// Application описывает методы приложения
+// для управления аутентификацией пользователей.
 type Application interface {
-	RegisterUser(ctx context.Context, req entities.RegisterRequest) (entities.RegisterResponse, error)
-	LoginUser(ctx context.Context, req entities.LoginRequest) (entities.TokenPair, error)
-	Refresh(ctx context.Context, refreshToken string) (entities.TokenPair, error)
+	RegisterUser(
+		ctx context.Context,
+		req entities.RegisterRequest,
+	) (entities.RegisterResponse, error)
+
+	LoginUser(
+		ctx context.Context,
+		req entities.LoginRequest,
+	) (entities.TokenPair, error)
+
+	Refresh(
+		ctx context.Context,
+		refreshToken string,
+	) (entities.TokenPair, error)
+
 	Logout(ctx context.Context, sessionID uuid.UUID) error
 }
 
-type authHandler struct {
+type handler struct {
 	proto.UnimplementedAuthServiceServer
 	application Application
 }
 
-func (h *authHandler) Register(
+// NewHandler создаёт обработчик аутентификации пользователей.
+func NewHandler(app Application) *handler {
+	return &handler{
+		application: app,
+	}
+}
+
+// Register регистрирует нового пользователя.
+func (h *handler) Register(
 	ctx context.Context,
 	req *proto.RegisterRequest,
 ) (*proto.RegisterResponse, error) {
-	response, err := h.application.RegisterUser(ctx, entities.RegisterRequest{
-		Login:    req.GetLogin(),
-		Password: req.GetPassword(),
-	})
+	response, err := h.application.RegisterUser(
+		ctx,
+		entities.RegisterRequest{
+			Login:    req.GetLogin(),
+			Password: req.GetPassword(),
+		},
+	)
 	if err != nil {
-		return nil, hydrateError(err)
+		return nil, err
 	}
 
 	return &proto.RegisterResponse{
@@ -41,8 +67,8 @@ func (h *authHandler) Register(
 	}, nil
 }
 
-// Login выполняет вход пользователя
-func (h *authHandler) Login(
+// Login выполняет вход пользователя.
+func (h *handler) Login(
 	ctx context.Context,
 	req *proto.LoginRequest,
 ) (*proto.LoginResponse, error) {
@@ -54,7 +80,7 @@ func (h *authHandler) Login(
 		},
 	)
 	if err != nil {
-		return nil, hydrateError(err)
+		return nil, err
 	}
 
 	return &proto.LoginResponse{
@@ -64,13 +90,13 @@ func (h *authHandler) Login(
 }
 
 // Refresh обновляет пару токенов пользователя.
-func (h *authHandler) Refresh(
+func (h *handler) Refresh(
 	ctx context.Context,
 	req *proto.RefreshRequest,
 ) (*proto.RefreshResponse, error) {
 	tokens, err := h.application.Refresh(ctx, req.GetRefreshToken())
 	if err != nil {
-		return nil, hydrateError(err)
+		return nil, err
 	}
 
 	return &proto.RefreshResponse{
@@ -80,24 +106,18 @@ func (h *authHandler) Refresh(
 }
 
 // Logout завершает текущую сессию пользователя.
-func (h *authHandler) Logout(
+func (h *handler) Logout(
 	ctx context.Context,
 	_ *proto.LogoutRequest,
 ) (*proto.LogoutResponse, error) {
 	data, ok := authcontext.FromContext(ctx)
 	if !ok {
-		return nil, hydrateError(entities.ErrInvalidAccessToken)
+		return nil, entities.ErrInvalidAccessToken
 	}
 
 	if err := h.application.Logout(ctx, data.SessionID); err != nil {
-		return nil, hydrateError(err)
+		return nil, err
 	}
 
 	return &proto.LogoutResponse{}, nil
-}
-
-func NewAuthHandler(app Application) *authHandler {
-	return &authHandler{
-		application: app,
-	}
 }

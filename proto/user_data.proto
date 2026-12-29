@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package gophkeeper;
+
+option go_package = "github.com/bazueva/goph-keeper/proto";
+
+import "google/protobuf/timestamp.proto";
+
+// UserDataService предоставляет методы управления
+// приватными данными пользователей.
+service UserDataService {
+  // CreateUserData создаёт запись приватных данных пользователя.
+  rpc CreateUserData(CreateUserDataRequest) returns (CreateUserDataResponse);
+
+  // GetUserData возвращает запись приватных данных пользователя.
+  rpc GetUserData(GetUserDataRequest) returns (GetUserDataResponse);
+
+  // ListUserData возвращает список приватных записей пользователя.
+  rpc ListUserData(ListUserDataRequest) returns (ListUserDataResponse);
+}
+
+// GetUserDataRequest содержит идентификатор запрашиваемой записи.
+message GetUserDataRequest {
+  string user_data_id = 1;
+}
+
+// GetUserDataResponse содержит приватные данные пользователя.
+message GetUserDataResponse {
+  string user_data_id = 1;
+  UserDataType type = 2;
+  bytes encrypted_data = 3;
+  bytes nonce = 4;
+  uint32 version = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  bytes binary_data = 8;
+}
+
+// UserDataType определяет тип приватных данных пользователя.
+enum UserDataType {
+  USER_DATA_TYPE_UNSPECIFIED = 0;
+  USER_DATA_TYPE_CREDENTIALS = 1;
+  USER_DATA_TYPE_TEXT = 2;
+  USER_DATA_TYPE_BINARY = 3;
+  USER_DATA_TYPE_CARD = 4;
+}
+
+// CreateUserDataRequest содержит данные для создания записи.
+message CreateUserDataRequest {
+  UserDataType type = 1;
+  bytes encrypted_data = 2;
+  bytes nonce = 3;
+  bytes binary_data = 4;
+}
+
+// CreateUserDataResponse содержит результат создания записи.
+message CreateUserDataResponse {
+  string user_data_id = 1;
+  uint32 version = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+// ListUserDataRequest содержит параметры получения списка приватных данных.
+message ListUserDataRequest {
+  uint32 page = 1;
+  uint32 per_page = 2;
+}
+
+// UserDataListItem содержит информацию о приватной записи пользователя.
+message UserDataListItem {
+  string user_data_id = 1;
+  UserDataType type = 2;
+  bytes encrypted_data = 3;
+  bytes nonce = 4;
+  uint32 version = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// ListUserDataResponse содержит список приватных записей и параметры пагинации.
+message ListUserDataResponse {
+  repeated UserDataListItem items = 1;
+  uint32 page = 2;
+  uint32 per_page = 3;
+  uint64 total_items = 4;
+  uint64 total_pages = 5;
+}

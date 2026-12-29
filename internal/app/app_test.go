@@ -33,10 +33,14 @@ func TestRegisterUser(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
@@ -65,10 +69,14 @@ func TestRegisterUser(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
@@ -93,10 +101,14 @@ func TestRegisterUser(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
@@ -141,10 +153,14 @@ func TestLoginUser(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
@@ -169,16 +185,20 @@ func TestLoginUser(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
 		userService.EXPECT().
 			Authenticate(ctx, request.Login, request.Password).
-			Return(0, entities.ErrInvalidCredentials)
+			Return(int64(0), entities.ErrInvalidCredentials)
 
 		tokens, err := application.LoginUser(ctx, request)
 
@@ -195,10 +215,14 @@ func TestLoginUser(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
@@ -236,10 +260,14 @@ func TestRefresh(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
@@ -260,10 +288,14 @@ func TestRefresh(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
@@ -290,10 +322,14 @@ func TestLogout(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
@@ -313,10 +349,14 @@ func TestLogout(t *testing.T) {
 
 		userService := mocks.NewUserService(t)
 		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
 
 		application := NewApp(
 			userService,
 			sessionService,
+			vaultService,
+			userDataService,
 			zap.NewNop(),
 		)
 
@@ -327,5 +367,497 @@ func TestLogout(t *testing.T) {
 		err := application.Logout(ctx, sessionID)
 
 		require.ErrorIs(t, err, entities.ErrInvalidAccessToken)
+	})
+}
+
+func TestCreateVault(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+	encryptedKey := []byte("encrypted_key")
+	salt := make([]byte, 16)
+
+	expectedVault := entities.Vault{
+		ID:           uuid.New(),
+		UserID:       userID,
+		EncryptedKey: encryptedKey,
+		Salt:         salt,
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		vaultService.EXPECT().
+			CreateVault(ctx, userID, encryptedKey, salt).
+			Return(expectedVault, nil)
+
+		vault, err := application.CreateVault(
+			ctx,
+			userID,
+			encryptedKey,
+			salt,
+		)
+
+		require.NoError(t, err)
+		require.Equal(t, expectedVault, vault)
+	})
+
+	t.Run("service error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		vaultService.EXPECT().
+			CreateVault(ctx, userID, encryptedKey, salt).
+			Return(
+				entities.Vault{},
+				entities.ErrVaultAlreadyExists,
+			)
+
+		vault, err := application.CreateVault(
+			ctx,
+			userID,
+			encryptedKey,
+			salt,
+		)
+
+		require.ErrorIs(t, err, entities.ErrVaultAlreadyExists)
+		require.Zero(t, vault)
+	})
+}
+
+func TestGetVault(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+
+	expectedVault := entities.Vault{
+		ID:           uuid.New(),
+		UserID:       userID,
+		EncryptedKey: []byte("encrypted-key"),
+		Salt:         []byte("1234567890123456"),
+		ArgonTime:    3,
+		ArgonMemory:  64 * 1024,
+		ArgonThreads: 4,
+		ArgonKeyLen:  32,
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		vaultService.EXPECT().
+			GetVault(ctx, userID).
+			Return(expectedVault, nil)
+
+		vault, err := application.GetVault(ctx, userID)
+
+		require.NoError(t, err)
+		require.Equal(t, expectedVault, vault)
+	})
+
+	t.Run("service error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		vaultService.EXPECT().
+			GetVault(ctx, userID).
+			Return(entities.Vault{}, entities.ErrVaultNotFound)
+
+		vault, err := application.GetVault(ctx, userID)
+
+		require.ErrorIs(t, err, entities.ErrVaultNotFound)
+		require.Zero(t, vault)
+	})
+}
+
+func TestCreateUserData(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+	dataID := uuid.New()
+
+	encryptedData := []byte("encrypted-data")
+	binaryData := []byte("encrypted-binary-data")
+	nonce := make([]byte, 12)
+
+	expectedVault := entities.Vault{
+		ID:     uuid.New(),
+		UserID: userID,
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		expectedData := entities.UserData{
+			ID:            dataID,
+			UserID:        userID,
+			Type:          entities.UserDataTypeText,
+			EncryptedData: encryptedData,
+			Nonce:         nonce,
+			Version:       1,
+		}
+
+		vaultService.EXPECT().
+			GetVault(ctx, userID).
+			Return(expectedVault, nil)
+
+		userDataService.EXPECT().
+			CreateUserData(
+				ctx,
+				userID,
+				entities.UserDataTypeText,
+				encryptedData,
+				nonce,
+				[]byte(nil),
+			).
+			Return(expectedData, nil)
+
+		result, err := application.CreateUserData(
+			ctx,
+			userID,
+			entities.UserDataTypeText,
+			encryptedData,
+			nonce,
+			nil,
+		)
+
+		require.NoError(t, err)
+		require.Equal(t, expectedData, result)
+	})
+
+	t.Run("binary success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		filePath := "test.bin"
+
+		expectedData := entities.UserData{
+			ID:            dataID,
+			UserID:        userID,
+			Type:          entities.UserDataTypeBinary,
+			EncryptedData: encryptedData,
+			Nonce:         nonce,
+			FilePath:      &filePath,
+			Version:       1,
+		}
+
+		vaultService.EXPECT().
+			GetVault(ctx, userID).
+			Return(expectedVault, nil)
+
+		userDataService.EXPECT().
+			CreateUserData(
+				ctx,
+				userID,
+				entities.UserDataTypeBinary,
+				encryptedData,
+				nonce,
+				binaryData,
+			).
+			Return(expectedData, nil)
+
+		result, err := application.CreateUserData(
+			ctx,
+			userID,
+			entities.UserDataTypeBinary,
+			encryptedData,
+			nonce,
+			binaryData,
+		)
+
+		require.NoError(t, err)
+		require.Equal(t, expectedData, result)
+	})
+
+	t.Run("vault not found", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		vaultService.EXPECT().
+			GetVault(ctx, userID).
+			Return(entities.Vault{}, entities.ErrVaultNotFound)
+
+		result, err := application.CreateUserData(
+			ctx,
+			userID,
+			entities.UserDataTypeText,
+			encryptedData,
+			nonce,
+			nil,
+		)
+
+		require.ErrorIs(t, err, entities.ErrVaultNotFound)
+		require.Zero(t, result)
+
+		userDataService.AssertNumberOfCalls(t, "CreateUserData", 0)
+	})
+
+	t.Run("get vault error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		expectedErr := errors.New("database error")
+
+		vaultService.EXPECT().
+			GetVault(ctx, userID).
+			Return(entities.Vault{}, expectedErr)
+
+		result, err := application.CreateUserData(
+			ctx,
+			userID,
+			entities.UserDataTypeText,
+			encryptedData,
+			nonce,
+			nil,
+		)
+
+		require.ErrorIs(t, err, expectedErr)
+		require.Zero(t, result)
+
+		userDataService.AssertNumberOfCalls(t, "CreateUserData", 0)
+	})
+
+	t.Run("create user data error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		expectedErr := entities.ErrInvalidBinaryData
+
+		vaultService.EXPECT().
+			GetVault(ctx, userID).
+			Return(expectedVault, nil)
+
+		userDataService.EXPECT().
+			CreateUserData(
+				ctx,
+				userID,
+				entities.UserDataTypeBinary,
+				encryptedData,
+				nonce,
+				[]byte(nil),
+			).
+			Return(entities.UserData{}, expectedErr)
+
+		result, err := application.CreateUserData(
+			ctx,
+			userID,
+			entities.UserDataTypeBinary,
+			encryptedData,
+			nonce,
+			nil,
+		)
+
+		require.ErrorIs(t, err, expectedErr)
+		require.Zero(t, result)
+	})
+}
+
+func TestGetUserData(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+	dataID := uuid.New()
+
+	expectedData := entities.UserData{
+		ID:            dataID,
+		UserID:        userID,
+		Type:          entities.UserDataTypeCredentials,
+		EncryptedData: []byte("encrypted-data"),
+		Nonce:         make([]byte, 12),
+		Version:       1,
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		userDataService.EXPECT().
+			GetUserData(ctx, userID, dataID).
+			Return(expectedData, nil)
+
+		result, err := application.GetUserData(
+			ctx,
+			userID,
+			dataID,
+		)
+
+		require.NoError(t, err)
+		require.Equal(t, expectedData, result)
+	})
+
+	t.Run("service error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		expectedErr := entities.ErrUserDataNotFound
+
+		userDataService.EXPECT().
+			GetUserData(ctx, userID, dataID).
+			Return(entities.UserData{}, expectedErr)
+
+		result, err := application.GetUserData(
+			ctx,
+			userID,
+			dataID,
+		)
+
+		require.ErrorIs(t, err, expectedErr)
+		require.Zero(t, result)
 	})
 }

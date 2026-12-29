@@ -1,4 +1,4 @@
-package grpchandlers
+package auth
 
 import (
 	"errors"
@@ -6,33 +6,26 @@ import (
 	"testing"
 
 	authcontext "github.com/bazueva/goph-keeper/internal/contexts/auth"
-	"github.com/bazueva/goph-keeper/internal/handlers/grpc/mocks"
+	"github.com/bazueva/goph-keeper/internal/domain/entities"
+	"github.com/bazueva/goph-keeper/internal/handlers/grpc/auth/mocks"
+	"github.com/bazueva/goph-keeper/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
-
-	"github.com/bazueva/goph-keeper/internal/domain/entities"
-	"github.com/bazueva/goph-keeper/proto"
 )
 
 func TestRegister(t *testing.T) {
 	t.Parallel()
 
-	const (
-		login        = "test_user"
-		password     = "secure_password"
-		userID       = int64(1)
-		accessToken  = "access_token"
-		refreshToken = "refresh_token"
-	)
+	login := "test_user"
+	password := "secure_password"
+	userID := int64(1)
+	accessToken := "access_token"
+	refreshToken := "refresh_token"
 
 	tests := []struct {
-		name            string
-		appResponse     entities.RegisterResponse
-		appErr          error
-		expectedCode    codes.Code
-		expectedMessage string
+		name        string
+		appResponse entities.RegisterResponse
+		appErr      error
 	}{
 		{
 			name: "success",
@@ -41,19 +34,14 @@ func TestRegister(t *testing.T) {
 				AccessToken:  accessToken,
 				RefreshToken: refreshToken,
 			},
-			expectedCode: codes.OK,
 		},
 		{
-			name:            "invalid login",
-			appErr:          entities.ErrInvalidLogin,
-			expectedCode:    codes.InvalidArgument,
-			expectedMessage: "invalid login",
+			name:   "invalid login",
+			appErr: entities.ErrInvalidLogin,
 		},
 		{
-			name:            "invalid password",
-			appErr:          entities.ErrInvalidPassword,
-			expectedCode:    codes.InvalidArgument,
-			expectedMessage: "invalid password",
+			name:   "invalid password",
+			appErr: entities.ErrInvalidPassword,
 		},
 		{
 			name: "user already exists",
@@ -61,14 +49,10 @@ func TestRegister(t *testing.T) {
 				"create user: %w",
 				entities.ErrUserAlreadyExists,
 			),
-			expectedCode:    codes.AlreadyExists,
-			expectedMessage: "user already exists",
 		},
 		{
-			name:            "internal error",
-			appErr:          errors.New("database connection failed"),
-			expectedCode:    codes.Internal,
-			expectedMessage: "internal server error",
+			name:   "internal error",
+			appErr: errors.New("database connection failed"),
 		},
 	}
 
@@ -79,7 +63,7 @@ func TestRegister(t *testing.T) {
 			ctx := t.Context()
 
 			application := mocks.NewApplication(t)
-			handler := NewAuthHandler(application)
+			handler := NewHandler(application)
 
 			req := &proto.RegisterRequest{
 				Login:    login,
@@ -95,20 +79,19 @@ func TestRegister(t *testing.T) {
 
 			response, err := handler.Register(ctx, req)
 
-			if tt.expectedCode != codes.OK {
-				require.Error(t, err)
+			if tt.appErr != nil {
+				require.ErrorIs(t, err, tt.appErr)
 				require.Nil(t, response)
-				require.Equal(t, tt.expectedCode, status.Code(err))
-				require.Equal(t, tt.expectedMessage, status.Convert(err).Message())
 
 				return
 			}
 
 			require.NoError(t, err)
-			require.NotNil(t, response)
-			require.Equal(t, tt.appResponse.UserID, response.GetUserId())
-			require.Equal(t, tt.appResponse.AccessToken, response.GetAccessToken())
-			require.Equal(t, tt.appResponse.RefreshToken, response.GetRefreshToken())
+			require.Equal(t, &proto.RegisterResponse{
+				UserId:       tt.appResponse.UserID,
+				AccessToken:  tt.appResponse.AccessToken,
+				RefreshToken: tt.appResponse.RefreshToken,
+			}, response)
 		})
 	}
 }
@@ -136,8 +119,6 @@ func TestLogin(t *testing.T) {
 		tokens           entities.TokenPair
 		applicationErr   error
 		expectedResponse *proto.LoginResponse
-		expectedCode     codes.Code
-		expectedMessage  string
 	}{
 		{
 			name:   "success",
@@ -146,19 +127,14 @@ func TestLogin(t *testing.T) {
 				AccessToken:  tokens.AccessToken,
 				RefreshToken: tokens.RefreshToken,
 			},
-			expectedCode: codes.OK,
 		},
 		{
-			name:            "invalid credentials",
-			applicationErr:  entities.ErrInvalidCredentials,
-			expectedCode:    codes.Unauthenticated,
-			expectedMessage: "invalid credentials",
+			name:           "invalid credentials",
+			applicationErr: entities.ErrInvalidCredentials,
 		},
 		{
-			name:            "internal error",
-			applicationErr:  errors.New("database error"),
-			expectedCode:    codes.Internal,
-			expectedMessage: "internal server error",
+			name:           "internal error",
+			applicationErr: errors.New("database error"),
 		},
 	}
 
@@ -169,7 +145,7 @@ func TestLogin(t *testing.T) {
 			ctx := t.Context()
 
 			application := mocks.NewApplication(t)
-			handler := NewAuthHandler(application)
+			handler := NewHandler(application)
 
 			application.EXPECT().
 				LoginUser(ctx, expectedRequest).
@@ -178,18 +154,14 @@ func TestLogin(t *testing.T) {
 			response, err := handler.Login(ctx, request)
 
 			if tt.applicationErr != nil {
-				require.Error(t, err)
+				require.ErrorIs(t, err, tt.applicationErr)
 				require.Nil(t, response)
-				require.Equal(t, tt.expectedCode, status.Code(err))
-				require.Equal(
-					t,
-					tt.expectedMessage,
-					status.Convert(err).Message(),
-				)
-			} else {
-				require.NoError(t, err)
-				require.Equal(t, tt.expectedResponse, response)
+
+				return
 			}
+
+			require.NoError(t, err)
+			require.Equal(t, tt.expectedResponse, response)
 		})
 	}
 }
@@ -211,8 +183,6 @@ func TestRefresh(t *testing.T) {
 		tokens           entities.TokenPair
 		applicationErr   error
 		expectedResponse *proto.RefreshResponse
-		expectedCode     codes.Code
-		expectedMessage  string
 	}{
 		{
 			name:   "success",
@@ -221,19 +191,14 @@ func TestRefresh(t *testing.T) {
 				AccessToken:  tokens.AccessToken,
 				RefreshToken: tokens.RefreshToken,
 			},
-			expectedCode: codes.OK,
 		},
 		{
-			name:            "invalid refresh token",
-			applicationErr:  entities.ErrInvalidRefreshToken,
-			expectedCode:    codes.Unauthenticated,
-			expectedMessage: "invalid refresh token",
+			name:           "invalid refresh token",
+			applicationErr: entities.ErrInvalidRefreshToken,
 		},
 		{
-			name:            "internal error",
-			applicationErr:  errors.New("database error"),
-			expectedCode:    codes.Internal,
-			expectedMessage: "internal server error",
+			name:           "internal error",
+			applicationErr: errors.New("database error"),
 		},
 	}
 
@@ -244,7 +209,7 @@ func TestRefresh(t *testing.T) {
 			ctx := t.Context()
 
 			application := mocks.NewApplication(t)
-			handler := NewAuthHandler(application)
+			handler := NewHandler(application)
 
 			application.EXPECT().
 				Refresh(ctx, request.RefreshToken).
@@ -253,18 +218,14 @@ func TestRefresh(t *testing.T) {
 			response, err := handler.Refresh(ctx, request)
 
 			if tt.applicationErr != nil {
-				require.Error(t, err)
+				require.ErrorIs(t, err, tt.applicationErr)
 				require.Nil(t, response)
-				require.Equal(t, tt.expectedCode, status.Code(err))
-				require.Equal(
-					t,
-					tt.expectedMessage,
-					status.Convert(err).Message(),
-				)
-			} else {
-				require.NoError(t, err)
-				require.Equal(t, tt.expectedResponse, response)
+
+				return
 			}
+
+			require.NoError(t, err)
+			require.Equal(t, tt.expectedResponse, response)
 		})
 	}
 }
@@ -283,7 +244,7 @@ func TestLogout(t *testing.T) {
 		})
 
 		application := mocks.NewApplication(t)
-		handler := NewAuthHandler(application)
+		handler := NewHandler(application)
 
 		application.EXPECT().
 			Logout(ctx, sessionID).
@@ -301,12 +262,12 @@ func TestLogout(t *testing.T) {
 		ctx := t.Context()
 
 		application := mocks.NewApplication(t)
-		handler := NewAuthHandler(application)
+		handler := NewHandler(application)
 
 		response, err := handler.Logout(ctx, &proto.LogoutRequest{})
 
+		require.ErrorIs(t, err, entities.ErrInvalidAccessToken)
 		require.Nil(t, response)
-		require.Equal(t, codes.Unauthenticated, status.Code(err))
 
 		application.AssertNumberOfCalls(t, "Logout", 0)
 	})
@@ -320,7 +281,7 @@ func TestLogout(t *testing.T) {
 		})
 
 		application := mocks.NewApplication(t)
-		handler := NewAuthHandler(application)
+		handler := NewHandler(application)
 
 		application.EXPECT().
 			Logout(ctx, sessionID).
@@ -328,12 +289,7 @@ func TestLogout(t *testing.T) {
 
 		response, err := handler.Logout(ctx, &proto.LogoutRequest{})
 
+		require.ErrorIs(t, err, entities.ErrInvalidAccessToken)
 		require.Nil(t, response)
-		require.Equal(t, codes.Unauthenticated, status.Code(err))
-		require.Equal(
-			t,
-			"invalid access token",
-			status.Convert(err).Message(),
-		)
 	})
 }

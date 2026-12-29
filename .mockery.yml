@@ -9,15 +9,35 @@ packages:
   github.com/bazueva/goph-keeper/internal/app:
     config:
       all: true
-  github.com/bazueva/goph-keeper/internal/handlers/grpc:
+
+  github.com/bazueva/goph-keeper/internal/handlers/grpc/auth:
     config:
       all: true
+
+  github.com/bazueva/goph-keeper/internal/handlers/grpc/vault:
+    config:
+      all: true
+
+  github.com/bazueva/goph-keeper/internal/handlers/grpc/interceptors:
+    config:
+      all: true
+
   github.com/bazueva/goph-keeper/internal/services/user:
     config:
       all: true
+
   github.com/bazueva/goph-keeper/internal/services/session:
     config:
       all: true
-  github.com/bazueva/goph-keeper/internal/handlers/grpc/interceptors:
+
+  github.com/bazueva/goph-keeper/internal/services/vault:
+    config:
+      all: true
+
+  github.com/bazueva/goph-keeper/internal/services/user_data:
+    config:
+      all: true
+
+  github.com/bazueva/goph-keeper/internal/handlers/grpc/user_data:
     config:
       all: true

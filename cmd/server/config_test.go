@@ -180,6 +180,69 @@ func TestReadConfig(t *testing.T) {
 	})
 }
 
+func TestReadConfigFileStorageDir(t *testing.T) {
+	tests := []struct {
+		name        string
+		envValue    string
+		args        []string
+		expectedDir string
+		expectedErr string
+	}{
+		{
+			name:        "default value",
+			expectedDir: "data/files",
+		},
+		{
+			name:        "environment",
+			envValue:    "storage/env",
+			expectedDir: "storage/env",
+		},
+		{
+			name:        "flag",
+			args:        []string{"-file-storage-dir", "storage/flag"},
+			expectedDir: "storage/flag",
+		},
+		{
+			name:        "flag priority",
+			envValue:    "storage/env",
+			args:        []string{"-file-storage-dir", "storage/flag"},
+			expectedDir: "storage/flag",
+		},
+		{
+			name:        "empty directory",
+			args:        []string{"-file-storage-dir", ""},
+			expectedErr: "file storage directory is required",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resetConfig(t)
+
+			t.Setenv("DATABASE_DSN", "postgres://localhost:5432/gophkeeper")
+			t.Setenv("JWT_SECRET_KEY", "test-secret-key")
+
+			if tt.envValue != "" {
+				t.Setenv("FILE_STORAGE_DIR", tt.envValue)
+			}
+
+			os.Args = append([]string{"server"}, tt.args...)
+
+			cfg, err := readConfig()
+
+			if tt.expectedErr != "" {
+				require.EqualError(t, err, tt.expectedErr)
+				require.Zero(t, cfg)
+
+				return
+			}
+
+			require.NoError(t, err)
+			require.Equal(t, tt.expectedDir, cfg.FileStorageDir)
+		})
+	}
+}
+
 func resetConfig(t *testing.T) {
 	t.Helper()
 
@@ -196,6 +259,7 @@ func resetConfig(t *testing.T) {
 		"JWT_SECRET_KEY",
 		"ACCESS_TOKEN_TTL",
 		"REFRESH_TOKEN_TTL",
+		"FILE_STORAGE_DIR",
 	}
 
 	for _, key := range envKeys {

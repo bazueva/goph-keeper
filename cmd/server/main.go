@@ -12,14 +12,21 @@ import (
 	"time"
 
 	"github.com/bazueva/goph-keeper/internal/app"
-	grpchandlers "github.com/bazueva/goph-keeper/internal/handlers/grpc"
+	authhandler "github.com/bazueva/goph-keeper/internal/handlers/grpc/auth"
 	"github.com/bazueva/goph-keeper/internal/handlers/grpc/interceptors"
+	userdatahandler "github.com/bazueva/goph-keeper/internal/handlers/grpc/user_data"
+	vaulthandler "github.com/bazueva/goph-keeper/internal/handlers/grpc/vault"
+	"github.com/bazueva/goph-keeper/internal/infrastructure/filestorage"
 	"github.com/bazueva/goph-keeper/internal/infrastructure/postgres"
 	"github.com/bazueva/goph-keeper/internal/infrastructure/token"
 	sessionrepo "github.com/bazueva/goph-keeper/internal/repository/session"
 	userrepo "github.com/bazueva/goph-keeper/internal/repository/user"
+	userdatarepo "github.com/bazueva/goph-keeper/internal/repository/user_data"
+	vaultrepo "github.com/bazueva/goph-keeper/internal/repository/vault"
 	sessionservice "github.com/bazueva/goph-keeper/internal/services/session"
 	userservice "github.com/bazueva/goph-keeper/internal/services/user"
+	userdataservice "github.com/bazueva/goph-keeper/internal/services/user_data"
+	vaultservice "github.com/bazueva/goph-keeper/internal/services/vault"
 	"github.com/bazueva/goph-keeper/proto"
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
@@ -62,22 +69,38 @@ func main() {
 
 	userRepository := userrepo.NewRepository(db)
 	sessionRepository := sessionrepo.NewRepository(db)
+	vaultRepository := vaultrepo.NewRepository(db)
+	fileStorage, err := filestorage.NewStorage(cfg.FileStorageDir)
+	if err != nil {
+		panic(err)
+	}
+	userDataRepository := userdatarepo.NewRepository(db)
 
 	userService := userservice.NewService(userRepository, cfg.logger)
 	sessionService := sessionservice.NewService(
 		sessionRepository,
 		tokenService,
 	)
+	vaultService := vaultservice.NewService(vaultRepository)
+	userDataService := userdataservice.NewService(
+		userDataRepository,
+		fileStorage,
+		cfg.logger,
+	)
 
 	application := app.NewApp(
 		userService,
 		sessionService,
+		vaultService,
+		userDataService,
 		cfg.logger,
 	)
 
 	if err := startGRPCServer(
 		ctx,
 		cfg,
+		application,
+		application,
 		application,
 		sessionService,
 	); err != nil {
@@ -125,7 +148,9 @@ func initPostgres(ctx context.Context, cfg config) (*sql.DB, error) {
 func startGRPCServer(
 	ctx context.Context,
 	cfg config,
-	application grpchandlers.Application,
+	application authhandler.Application,
+	vaultApplication vaulthandler.Application,
+	userDataApplication userdatahandler.Application,
 	sessionService interceptors.SessionService,
 ) error {
 	listener, err := net.Listen("tcp", cfg.GRPCAddress.String())
@@ -145,13 +170,24 @@ func startGRPCServer(
 	server := grpc.NewServer(
 		grpc.Creds(tlsCredentials),
 		grpc.ChainUnaryInterceptor(
+			interceptors.NewErrorInterceptor(cfg.logger),
 			interceptors.NewAuthInterceptor(sessionService),
 		),
 	)
 
 	proto.RegisterAuthServiceServer(
 		server,
-		grpchandlers.NewAuthHandler(application),
+		authhandler.NewHandler(application),
+	)
+
+	proto.RegisterVaultServiceServer(
+		server,
+		vaulthandler.NewHandler(vaultApplication),
+	)
+
+	proto.RegisterUserDataServiceServer(
+		server,
+		userdatahandler.NewHandler(userDataApplication),
 	)
 
 	return runServer(

@@ -14,6 +14,7 @@ import (
 const (
 	defaultAccessTokenTTL  = 15 * time.Minute
 	defaultRefreshTokenTTL = 30 * 24 * time.Hour
+	defaultFileStorageDir  = "data/files"
 )
 
 type config struct {
@@ -24,6 +25,7 @@ type config struct {
 	RefreshTokenTTL time.Duration        `env:"REFRESH_TOKEN_TTL"`
 	TLSCertFile     string               `env:"TLS_CERT_FILE"`
 	TLSKeyFile      string               `env:"TLS_KEY_FILE"`
+	FileStorageDir  string               `env:"FILE_STORAGE_DIR"`
 
 	logger *zap.Logger
 }
@@ -38,6 +40,7 @@ func readConfig() (config, error) {
 		RefreshTokenTTL: defaultRefreshTokenTTL,
 		TLSCertFile:     "certs/server.crt",
 		TLSKeyFile:      "certs/server.key",
+		FileStorageDir:  defaultFileStorageDir,
 	}
 
 	if err := env.Parse(&cfg); err != nil {
@@ -54,6 +57,10 @@ func readConfig() (config, error) {
 
 	if cfg.JWTSecretKey == "" {
 		return config{}, errors.New("JWT secret key is required")
+	}
+
+	if cfg.FileStorageDir == "" {
+		return config{}, errors.New("file storage directory is required")
 	}
 
 	return cfg, nil
@@ -91,6 +98,13 @@ func parseFlags(config *config) error {
 		"tls-key",
 		config.TLSKeyFile,
 		"TLS private key file",
+	)
+
+	serverFlags.StringVar(
+		&config.FileStorageDir,
+		"file-storage-dir",
+		config.FileStorageDir,
+		"file storage directory",
 	)
 
 	if len(os.Args) > 1 {
