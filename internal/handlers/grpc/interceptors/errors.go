@@ -5,11 +5,11 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	authhandler "github.com/bazueva/goph-keeper/internal/handlers/grpc/auth"
 	"github.com/bazueva/goph-keeper/internal/handlers/grpc/grpcerrors"
 	userdatahandler "github.com/bazueva/goph-keeper/internal/handlers/grpc/user_data"
 	vaulthandler "github.com/bazueva/goph-keeper/internal/handlers/grpc/vault"
-	"github.com/bazueva/goph-keeper/proto"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"

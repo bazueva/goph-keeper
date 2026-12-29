@@ -5,9 +5,9 @@ package auth
 import (
 	"context"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	authcontext "github.com/bazueva/goph-keeper/internal/contexts/auth"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
-	"github.com/bazueva/goph-keeper/proto"
 	"github.com/google/uuid"
 )
 

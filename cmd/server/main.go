@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	"github.com/bazueva/goph-keeper/internal/app"
 	authhandler "github.com/bazueva/goph-keeper/internal/handlers/grpc/auth"
 	"github.com/bazueva/goph-keeper/internal/handlers/grpc/interceptors"
@@ -27,7 +28,6 @@ import (
 	userservice "github.com/bazueva/goph-keeper/internal/services/user"
 	userdataservice "github.com/bazueva/goph-keeper/internal/services/user_data"
 	vaultservice "github.com/bazueva/goph-keeper/internal/services/vault"
-	"github.com/bazueva/goph-keeper/proto"
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"

@@ -6,10 +6,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	authcontext "github.com/bazueva/goph-keeper/internal/contexts/auth"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
 	"github.com/bazueva/goph-keeper/internal/pagination"
-	"github.com/bazueva/goph-keeper/proto"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

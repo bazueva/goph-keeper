@@ -5,9 +5,9 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	authcontext "github.com/bazueva/goph-keeper/internal/contexts/auth"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
-	"github.com/bazueva/goph-keeper/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
