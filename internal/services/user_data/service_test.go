@@ -1113,9 +1113,9 @@ func TestUpdateUserData(t *testing.T) {
 
 	now := time.Now().UTC()
 
-	encryptedData := []byte("updated-encrypted-data")
-	nonce := make([]byte, nonceSize)
-	binaryData := []byte("updated-binary-data")
+	encryptedData := make([]byte, 32)
+	binaryData := make([]byte, 64)
+	nonce := make([]byte, 12)
 
 	oldFilePath := "old.bin"
 	newFilePath := "new.bin"
