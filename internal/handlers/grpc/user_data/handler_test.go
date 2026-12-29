@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	authcontext "github.com/bazueva/goph-keeper/internal/contexts/auth"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
 	"github.com/bazueva/goph-keeper/internal/handlers/grpc/user_data/mocks"
 	"github.com/bazueva/goph-keeper/internal/pagination"
-	"github.com/bazueva/goph-keeper/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/timestamppb"

@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	authcontext "github.com/bazueva/goph-keeper/internal/contexts/auth"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
 	"github.com/bazueva/goph-keeper/internal/handlers/grpc/auth/mocks"
-	"github.com/bazueva/goph-keeper/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )

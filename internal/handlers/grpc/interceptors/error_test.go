@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
-	"github.com/bazueva/goph-keeper/proto"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest/observer"
