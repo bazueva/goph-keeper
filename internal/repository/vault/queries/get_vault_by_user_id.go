@@ -5,7 +5,7 @@ import (
 	"github.com/go-jet/jet/v2/postgres"
 )
 
-// GetVaultByUserID создаёт запрос для получения
+// GetVaultByUserID запрос для получения
 // хранилища по идентификатору пользователя.
 func GetVaultByUserID(userID int64) postgres.SelectStatement {
 	return postgres.SELECT(

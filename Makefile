@@ -58,3 +58,17 @@ generate_models:
 
 generate_mocks:
 	mockery --config .mockery.yml
+
+.PHONY: coverage coverage-force
+
+coverage: coverage.out
+	@echo "Total coverage:"
+	@go tool cover -func=coverage.out | tail -n 1
+	@grep -Ev '/mocks/|/schema\.gen/|\.pb\.go:' coverage.out > coverage.filtered.out
+	@echo "Coverage without generated code:"
+	@go tool cover -func=coverage.filtered.out | tail -n 1
+
+coverage.out: coverage-force
+	go test ./... -count=1 -coverpkg=./... -covermode=atomic -coverprofile=$@
+
+coverage-force:

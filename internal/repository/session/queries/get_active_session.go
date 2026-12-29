@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// GetActiveSession формирует запрос на получение активной сессии.
+// GetActiveSession запрос на получение активной сессии.
 func GetActiveSession(sessionID uuid.UUID) postgres.SelectStatement {
 	return table.Sessions.SELECT(
 		table.Sessions.ID,

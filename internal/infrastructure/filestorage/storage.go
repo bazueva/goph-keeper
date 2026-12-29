@@ -70,12 +70,16 @@ func (s *storage) Delete(userID int64, fileName string) error {
 		return err
 	}
 
-	filePath := filepath.Join(
-		s.userDirectory(userID),
-		fileName,
-	)
+	directory, err := os.OpenRoot(s.userDirectory(userID))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("open user directory: %w", err)
+	}
+	defer directory.Close()
 
-	err := os.Remove(filePath)
+	err = directory.Remove(fileName)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}

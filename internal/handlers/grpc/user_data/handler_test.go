@@ -8,6 +8,7 @@ import (
 	authcontext "github.com/bazueva/goph-keeper/internal/contexts/auth"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
 	"github.com/bazueva/goph-keeper/internal/handlers/grpc/user_data/mocks"
+	"github.com/bazueva/goph-keeper/internal/pagination"
 	"github.com/bazueva/goph-keeper/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -488,6 +489,472 @@ func TestGetUserData(t *testing.T) {
 		)
 
 		require.ErrorContains(t, err, "unknown user data type")
+		require.Nil(t, response)
+	})
+}
+
+func TestListUserData(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+	now := time.Now().UTC()
+
+	credentials := entities.UserData{
+		ID:            uuid.New(),
+		UserID:        userID,
+		Type:          entities.UserDataTypeCredentials,
+		EncryptedData: []byte("encrypted-credentials"),
+		Nonce:         make([]byte, 12),
+		Version:       1,
+		CreatedAt:     now,
+		UpdatedAt:     now,
+	}
+
+	binary := entities.UserData{
+		ID:            uuid.New(),
+		UserID:        userID,
+		Type:          entities.UserDataTypeBinary,
+		EncryptedData: []byte("encrypted-metadata"),
+		Nonce:         make([]byte, 12),
+		Version:       2,
+		CreatedAt:     now.Add(-time.Hour),
+		UpdatedAt:     now,
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		p := pagination.NewPagination(2, 20)
+
+		application.EXPECT().
+			ListUserData(ctx, userID, p).
+			Return([]entities.UserData{
+				credentials,
+				binary,
+			}, nil)
+
+		response, err := handler.ListUserData(
+			ctx,
+			&proto.ListUserDataRequest{
+				Page:    2,
+				PerPage: 20,
+			},
+		)
+
+		require.NoError(t, err)
+		require.NotNil(t, response)
+
+		require.Equal(t, []*proto.UserDataListItem{
+			{
+				UserDataId:    credentials.ID.String(),
+				Type:          proto.UserDataType_USER_DATA_TYPE_CREDENTIALS,
+				EncryptedData: credentials.EncryptedData,
+				Nonce:         credentials.Nonce,
+				Version:       credentials.Version,
+				CreatedAt:     timestamppb.New(credentials.CreatedAt),
+				UpdatedAt:     timestamppb.New(credentials.UpdatedAt),
+			},
+			{
+				UserDataId:    binary.ID.String(),
+				Type:          proto.UserDataType_USER_DATA_TYPE_BINARY,
+				EncryptedData: binary.EncryptedData,
+				Nonce:         binary.Nonce,
+				Version:       binary.Version,
+				CreatedAt:     timestamppb.New(binary.CreatedAt),
+				UpdatedAt:     timestamppb.New(binary.UpdatedAt),
+			},
+		}, response.GetItems())
+
+		require.EqualValues(t, 2, response.GetPage())
+		require.EqualValues(t, 20, response.GetPerPage())
+	})
+
+	t.Run("empty list", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		p := pagination.NewPagination(1, 20)
+
+		application.EXPECT().
+			ListUserData(ctx, userID, p).
+			Return([]entities.UserData{}, nil)
+
+		response, err := handler.ListUserData(
+			ctx,
+			&proto.ListUserDataRequest{},
+		)
+
+		require.NoError(t, err)
+		require.NotNil(t, response)
+		require.Empty(t, response.GetItems())
+		require.EqualValues(t, 1, response.GetPage())
+		require.EqualValues(t, 20, response.GetPerPage())
+		require.Zero(t, response.GetTotalItems())
+		require.Zero(t, response.GetTotalPages())
+	})
+
+	t.Run("maximum page size", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		p := pagination.NewPagination(1, 50)
+
+		application.EXPECT().
+			ListUserData(ctx, userID, p).
+			Return([]entities.UserData{}, nil)
+
+		response, err := handler.ListUserData(
+			ctx,
+			&proto.ListUserDataRequest{
+				Page:    1,
+				PerPage: 100,
+			},
+		)
+
+		require.NoError(t, err)
+		require.NotNil(t, response)
+		require.EqualValues(t, 1, response.GetPage())
+		require.EqualValues(t, 50, response.GetPerPage())
+	})
+
+	t.Run("auth data not found", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		response, err := handler.ListUserData(
+			ctx,
+			&proto.ListUserDataRequest{},
+		)
+
+		require.ErrorIs(t, err, entities.ErrInvalidAccessToken)
+		require.Nil(t, response)
+
+		application.AssertNumberOfCalls(t, "ListUserData", 0)
+	})
+
+	t.Run("application error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		p := pagination.NewPagination(1, 20)
+
+		expectedErr := errors.New("database error")
+
+		application.EXPECT().
+			ListUserData(ctx, userID, p).
+			Return(nil, expectedErr)
+
+		response, err := handler.ListUserData(
+			ctx,
+			&proto.ListUserDataRequest{},
+		)
+
+		require.ErrorIs(t, err, expectedErr)
+		require.Nil(t, response)
+	})
+
+	t.Run("unknown user data type", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		p := pagination.NewPagination(1, 20)
+
+		application.EXPECT().
+			ListUserData(ctx, userID, p).
+			Return([]entities.UserData{
+				{
+					ID:   uuid.New(),
+					Type: entities.UserDataType("unknown"),
+				},
+			}, nil)
+
+		response, err := handler.ListUserData(
+			ctx,
+			&proto.ListUserDataRequest{},
+		)
+
+		require.ErrorContains(t, err, "unknown user data type")
+		require.Nil(t, response)
+	})
+}
+
+func TestUpdateUserData(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+	dataID := uuid.New()
+	now := time.Now().UTC()
+
+	request := &proto.UpdateUserDataRequest{
+		UserDataId:    dataID.String(),
+		Version:       1,
+		EncryptedData: []byte("updated-encrypted-metadata"),
+		Nonce:         make([]byte, 12),
+		BinaryData:    []byte("updated-binary-data"),
+	}
+
+	expectedRequest := entities.UpdateUserDataRequest{
+		DataID:        dataID,
+		Version:       request.GetVersion(),
+		EncryptedData: request.GetEncryptedData(),
+		Nonce:         request.GetNonce(),
+		BinaryData:    request.GetBinaryData(),
+	}
+
+	expectedData := entities.UserData{
+		ID:        dataID,
+		UserID:    userID,
+		Version:   2,
+		UpdatedAt: now,
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		application.EXPECT().
+			UpdateUserData(ctx, userID, expectedRequest).
+			Return(expectedData, nil)
+
+		response, err := handler.UpdateUserData(ctx, request)
+
+		require.NoError(t, err)
+		require.Equal(t, &proto.UpdateUserDataResponse{
+			UserDataId: expectedData.ID.String(),
+			Version:    expectedData.Version,
+			UpdatedAt:  timestamppb.New(expectedData.UpdatedAt),
+		}, response)
+	})
+
+	t.Run("auth data not found", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		response, err := handler.UpdateUserData(ctx, request)
+
+		require.ErrorIs(t, err, entities.ErrInvalidAccessToken)
+		require.Nil(t, response)
+	})
+
+	t.Run("invalid user data id", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		invalidRequest := &proto.UpdateUserDataRequest{
+			UserDataId:    "invalid-id",
+			Version:       request.GetVersion(),
+			EncryptedData: request.GetEncryptedData(),
+			Nonce:         request.GetNonce(),
+			BinaryData:    request.GetBinaryData(),
+		}
+
+		response, err := handler.UpdateUserData(ctx, invalidRequest)
+
+		require.ErrorIs(t, err, entities.ErrInvalidUserDataID)
+		require.Nil(t, response)
+	})
+
+	t.Run("application error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		expectedErr := entities.ErrUserDataVersionConflict
+
+		application.EXPECT().
+			UpdateUserData(ctx, userID, expectedRequest).
+			Return(entities.UserData{}, expectedErr)
+
+		response, err := handler.UpdateUserData(ctx, request)
+
+		require.ErrorIs(t, err, expectedErr)
+		require.Nil(t, response)
+	})
+}
+
+func TestDeleteUserData(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+	dataID := uuid.New()
+	version := uint32(1)
+
+	request := &proto.DeleteUserDataRequest{
+		UserDataId: dataID.String(),
+		Version:    version,
+	}
+
+	expectedRequest := entities.DeleteUserDataRequest{
+		DataID:  dataID,
+		Version: version,
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		application.EXPECT().
+			DeleteUserData(ctx, userID, expectedRequest).
+			Return(nil)
+
+		response, err := handler.DeleteUserData(ctx, request)
+
+		require.NoError(t, err)
+		require.Equal(t, &proto.DeleteUserDataResponse{}, response)
+	})
+
+	t.Run("auth data not found", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		response, err := handler.DeleteUserData(ctx, request)
+
+		require.ErrorIs(t, err, entities.ErrInvalidAccessToken)
+		require.Nil(t, response)
+	})
+
+	t.Run("invalid user data id", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		invalidRequest := &proto.DeleteUserDataRequest{
+			UserDataId: "invalid-id",
+			Version:    version,
+		}
+
+		response, err := handler.DeleteUserData(
+			ctx,
+			invalidRequest,
+		)
+
+		require.ErrorIs(t, err, entities.ErrInvalidUserDataID)
+		require.Nil(t, response)
+	})
+
+	t.Run("application error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(
+			t.Context(),
+			authcontext.AuthData{
+				UserID: userID,
+			},
+		)
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		expectedErr := entities.ErrUserDataVersionConflict
+
+		application.EXPECT().
+			DeleteUserData(ctx, userID, expectedRequest).
+			Return(expectedErr)
+
+		response, err := handler.DeleteUserData(ctx, request)
+
+		require.ErrorIs(t, err, expectedErr)
 		require.Nil(t, response)
 	})
 }

@@ -8,6 +8,7 @@ import (
 
 	authcontext "github.com/bazueva/goph-keeper/internal/contexts/auth"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
+	"github.com/bazueva/goph-keeper/internal/pagination"
 	"github.com/bazueva/goph-keeper/proto"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -29,6 +30,24 @@ type Application interface {
 		userID int64,
 		dataID uuid.UUID,
 	) (entities.UserData, error)
+
+	ListUserData(
+		ctx context.Context,
+		userID int64,
+		p *pagination.Pagination,
+	) ([]entities.UserData, error)
+
+	UpdateUserData(
+		ctx context.Context,
+		userID int64,
+		req entities.UpdateUserDataRequest,
+	) (entities.UserData, error)
+
+	DeleteUserData(
+		ctx context.Context,
+		userID int64,
+		req entities.DeleteUserDataRequest,
+	) error
 }
 
 type handler struct {
@@ -116,6 +135,125 @@ func (h *handler) GetUserData(
 		UpdatedAt:     timestamppb.New(data.UpdatedAt),
 		BinaryData:    data.BinaryData,
 	}, nil
+}
+
+// ListUserData список данных пользователя
+func (h *handler) ListUserData(
+	ctx context.Context,
+	req *proto.ListUserDataRequest,
+) (*proto.ListUserDataResponse, error) {
+	authData, ok := authcontext.FromContext(ctx)
+	if !ok {
+		return nil, entities.ErrInvalidAccessToken
+	}
+
+	pagin := pagination.NewPagination(
+		req.GetPage(),
+		req.GetPerPage(),
+	)
+
+	userData, err := h.application.ListUserData(
+		ctx,
+		authData.UserID,
+		pagin,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	items := make([]*proto.UserDataListItem, 0, len(userData))
+
+	for _, data := range userData {
+		dataType, err := hydrateProtoUserDataType(data.Type)
+		if err != nil {
+			return nil, err
+		}
+
+		items = append(items, &proto.UserDataListItem{
+			UserDataId:    data.ID.String(),
+			Type:          dataType,
+			EncryptedData: data.EncryptedData,
+			Nonce:         data.Nonce,
+			Version:       data.Version,
+			CreatedAt:     timestamppb.New(data.CreatedAt),
+			UpdatedAt:     timestamppb.New(data.UpdatedAt),
+		})
+	}
+
+	return &proto.ListUserDataResponse{
+		Items:      items,
+		Page:       pagin.CurrentPage(),
+		PerPage:    pagin.PerPage(),
+		TotalItems: pagin.TotalItems(),
+		TotalPages: pagin.TotalPages(),
+	}, nil
+}
+
+// UpdateUserData обновляет запись пользователя.
+func (h *handler) UpdateUserData(
+	ctx context.Context,
+	req *proto.UpdateUserDataRequest,
+) (*proto.UpdateUserDataResponse, error) {
+	authData, ok := authcontext.FromContext(ctx)
+	if !ok {
+		return nil, entities.ErrInvalidAccessToken
+	}
+
+	dataID, err := uuid.Parse(req.GetUserDataId())
+	if err != nil {
+		return nil, entities.ErrInvalidUserDataID
+	}
+
+	data, err := h.application.UpdateUserData(
+		ctx,
+		authData.UserID,
+		entities.UpdateUserDataRequest{
+			DataID:        dataID,
+			Version:       req.GetVersion(),
+			EncryptedData: req.GetEncryptedData(),
+			Nonce:         req.GetNonce(),
+			BinaryData:    req.GetBinaryData(),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &proto.UpdateUserDataResponse{
+		UserDataId: data.ID.String(),
+		Version:    data.Version,
+		UpdatedAt:  timestamppb.New(data.UpdatedAt),
+	}, nil
+}
+
+// DeleteUserData удаляет запись пользователя.
+func (h *handler) DeleteUserData(
+	ctx context.Context,
+	req *proto.DeleteUserDataRequest,
+) (*proto.DeleteUserDataResponse, error) {
+	authData, ok := authcontext.FromContext(ctx)
+	if !ok {
+		return nil, entities.ErrInvalidAccessToken
+	}
+
+	dataID, err := uuid.Parse(req.GetUserDataId())
+	if err != nil {
+		return nil, entities.ErrInvalidUserDataID
+	}
+
+	err = h.application.DeleteUserData(
+		ctx,
+		authData.UserID,
+		entities.DeleteUserDataRequest{
+			DataID:  dataID,
+			Version: req.GetVersion(),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &proto.DeleteUserDataResponse{}, nil
 }
 
 // hydrateUserDataType преобразует proto-тип в доменный тип.

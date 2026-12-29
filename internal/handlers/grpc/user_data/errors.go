@@ -60,6 +60,18 @@ func HydrateError(err error) error {
 			entities.ErrInvalidBinaryData.Error(),
 		)
 
+	case errors.Is(err, entities.ErrInvalidUserDataVersion):
+		return status.Error(
+			codes.InvalidArgument,
+			entities.ErrInvalidUserDataVersion.Error(),
+		)
+
+	case errors.Is(err, entities.ErrUserDataVersionConflict):
+		return status.Error(
+			codes.Aborted,
+			entities.ErrUserDataVersionConflict.Error(),
+		)
+
 	default:
 		return grpcerrors.HydrateError(err)
 	}

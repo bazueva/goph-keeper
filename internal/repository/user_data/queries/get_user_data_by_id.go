@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// GetUserDataByID создаёт запрос для получения
+// GetUserDataByID запрос для получения
 // данных по идентификатору и идентификатору владельца.
 func GetUserDataByID(
 	userID int64,

@@ -7,7 +7,7 @@ import (
 	"github.com/go-jet/jet/v2/postgres"
 )
 
-// RefreshSession формирует запрос на обновление активной сессии.
+// RefreshSession запрос на обновление активной сессии.
 func RefreshSession(
 	oldTokenHash []byte,
 	newTokenHash []byte,

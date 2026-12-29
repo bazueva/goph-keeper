@@ -6,8 +6,7 @@ import (
 	"github.com/go-jet/jet/v2/postgres"
 )
 
-// NewCreateUserData создаёт запрос для добавления
-// приватных данных пользователя.
+// NewCreateUserData запрос для добавления данных пользователя.
 func NewCreateUserData(data entities.UserData) postgres.InsertStatement {
 	var encryptedData any
 	if data.EncryptedData != nil {

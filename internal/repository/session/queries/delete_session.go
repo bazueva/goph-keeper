@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// DeleteSession формирует запрос на удаление сессии пользователя.
+// DeleteSession запрос на удаление сессии пользователя.
 func DeleteSession(sessionID uuid.UUID) postgres.DeleteStatement {
 	return table.Sessions.DELETE().WHERE(
 		table.Sessions.ID.EQ(postgres.UUID(sessionID)),

@@ -6,7 +6,7 @@ import (
 	"github.com/go-jet/jet/v2/postgres"
 )
 
-// NewCreateUser создаёт запрос для добавления нового пользователя
+// NewCreateUser запрос для добавления нового пользователя
 func NewCreateUser(login, passwordHash string) postgres.InsertStatement {
 	return table.Users.
 		INSERT(

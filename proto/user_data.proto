@@ -9,14 +9,20 @@ import "google/protobuf/timestamp.proto";
 // UserDataService предоставляет методы управления
 // приватными данными пользователей.
 service UserDataService {
-  // CreateUserData создаёт запись приватных данных пользователя.
+  // CreateUserData создаёт запись данных пользователя.
   rpc CreateUserData(CreateUserDataRequest) returns (CreateUserDataResponse);
 
-  // GetUserData возвращает запись приватных данных пользователя.
+  // GetUserData возвращает запись данных пользователя.
   rpc GetUserData(GetUserDataRequest) returns (GetUserDataResponse);
 
-  // ListUserData возвращает список приватных записей пользователя.
+  // ListUserData возвращает список записей пользователя.
   rpc ListUserData(ListUserDataRequest) returns (ListUserDataResponse);
+
+  // UpdateUserData обновляет данные пользователя.
+  rpc UpdateUserData(UpdateUserDataRequest) returns (UpdateUserDataResponse);
+
+  // DeleteUserData удаляет данные пользователя.
+  rpc DeleteUserData(DeleteUserDataRequest) returns (DeleteUserDataResponse);
 }
 
 // GetUserDataRequest содержит идентификатор запрашиваемой записи.
@@ -85,3 +91,29 @@ message ListUserDataResponse {
   uint64 total_items = 4;
   uint64 total_pages = 5;
 }
+
+// UpdateUserDataRequest содержит данные для обновления
+// существующей записи пользователя.
+message UpdateUserDataRequest {
+  string user_data_id = 1;
+  uint32 version = 2;
+  bytes encrypted_data = 3;
+  bytes nonce = 4;
+  bytes binary_data = 5;
+}
+
+// UpdateUserDataResponse содержит результат обновления записи.
+message UpdateUserDataResponse {
+  string user_data_id = 1;
+  uint32 version = 2;
+  google.protobuf.Timestamp updated_at = 3;
+}
+
+// DeleteUserDataRequest данные для удаления записи.
+message DeleteUserDataRequest {
+  string user_data_id = 1;
+  uint32 version = 2;
+}
+
+// DeleteUserDataResponse содержит результат удаления записи.
+message DeleteUserDataResponse {}

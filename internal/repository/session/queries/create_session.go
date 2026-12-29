@@ -6,7 +6,7 @@ import (
 	"github.com/go-jet/jet/v2/postgres"
 )
 
-// CreateSession формирует запрос на создание сессии пользователя.
+// CreateSession запрос на создание сессии пользователя.
 func CreateSession(session entities.Session) postgres.InsertStatement {
 	return table.Sessions.INSERT(
 		table.Sessions.ID,

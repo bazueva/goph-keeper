@@ -35,6 +35,63 @@ func (_m *FileStorage) EXPECT() *FileStorage_Expecter {
 	return &FileStorage_Expecter{mock: &_m.Mock}
 }
 
+// Delete provides a mock function for the type FileStorage
+func (_mock *FileStorage) Delete(userID int64, fileName string) error {
+	ret := _mock.Called(userID, fileName)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Delete")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int64, string) error); ok {
+		r0 = returnFunc(userID, fileName)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// FileStorage_Delete_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Delete'
+type FileStorage_Delete_Call struct {
+	*mock.Call
+}
+
+// Delete is a helper method to define mock.On call
+//   - userID int64
+//   - fileName string
+func (_e *FileStorage_Expecter) Delete(userID any, fileName any) *FileStorage_Delete_Call {
+	return &FileStorage_Delete_Call{Call: _e.mock.On("Delete", userID, fileName)}
+}
+
+func (_c *FileStorage_Delete_Call) Run(run func(userID int64, fileName string)) *FileStorage_Delete_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int64
+		if args[0] != nil {
+			arg0 = args[0].(int64)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *FileStorage_Delete_Call) Return(err error) *FileStorage_Delete_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *FileStorage_Delete_Call) RunAndReturn(run func(userID int64, fileName string) error) *FileStorage_Delete_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // Read provides a mock function for the type FileStorage
 func (_mock *FileStorage) Read(userID int64, fileName string) ([]byte, error) {
 	ret := _mock.Called(userID, fileName)

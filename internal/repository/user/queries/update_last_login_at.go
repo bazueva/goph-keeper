@@ -5,7 +5,7 @@ import (
 	"github.com/go-jet/jet/v2/postgres"
 )
 
-// UpdateLastLoginAt формирует запрос обновления времени последнего входа пользователя.
+// UpdateLastLoginAt запрос одля бновления времени последнего входа пользователя.
 func UpdateLastLoginAt(userID int64) postgres.UpdateStatement {
 	return table.Users.UPDATE(
 		table.Users.LastLoginAt,

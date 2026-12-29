@@ -28,3 +28,16 @@ type UserData struct {
 
 	BinaryData []byte
 }
+
+type UpdateUserDataRequest struct {
+	DataID        uuid.UUID
+	Version       uint32
+	EncryptedData []byte
+	Nonce         []byte
+	BinaryData    []byte
+}
+
+type DeleteUserDataRequest struct {
+	DataID  uuid.UUID
+	Version uint32
+}

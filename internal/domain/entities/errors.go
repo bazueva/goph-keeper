@@ -59,4 +59,10 @@ var (
 
 	// ErrInvalidBinaryData бинарные данные некорректны.
 	ErrInvalidBinaryData = errors.New("invalid binary data")
+
+	// ErrInvalidUserDataVersion некорректная версия записи.
+	ErrInvalidUserDataVersion = errors.New("invalid user data version")
+
+	// ErrUserDataVersionConflict запись была изменена после её получения клиентом.
+	ErrUserDataVersionConflict = errors.New("user data version conflict")
 )

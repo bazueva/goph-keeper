@@ -5,7 +5,7 @@ import (
 	"github.com/go-jet/jet/v2/postgres"
 )
 
-// GetUserByLogin формирует запрос получения пользователя по логину.
+// GetUserByLogin запрос для получения пользователя по логину.
 func GetUserByLogin(login string) postgres.SelectStatement {
 	return table.Users.SELECT(
 		table.Users.ID,

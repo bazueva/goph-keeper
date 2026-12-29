@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
+	"github.com/bazueva/goph-keeper/internal/pagination"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
@@ -52,7 +53,26 @@ type UserDataService interface {
 		userID int64,
 		dataID uuid.UUID,
 	) (entities.UserData, error)
+
+	ListUserData(
+		ctx context.Context,
+		userID int64,
+		p *pagination.Pagination,
+	) ([]entities.UserData, error)
+
+	UpdateUserData(
+		ctx context.Context,
+		userID int64,
+		req entities.UpdateUserDataRequest,
+	) (entities.UserData, error)
+
+	DeleteUserData(
+		ctx context.Context,
+		userID int64,
+		req entities.DeleteUserDataRequest,
+	) error
 }
+
 type app struct {
 	userService     UserService
 	sessionService  SessionService
@@ -180,6 +200,33 @@ func (a *app) GetUserData(
 	dataID uuid.UUID,
 ) (entities.UserData, error) {
 	return a.userDataService.GetUserData(ctx, userID, dataID)
+}
+
+// ListUserData возвращает список записей пользователя.
+func (a *app) ListUserData(
+	ctx context.Context,
+	userID int64,
+	p *pagination.Pagination,
+) ([]entities.UserData, error) {
+	return a.userDataService.ListUserData(ctx, userID, p)
+}
+
+// UpdateUserData обновляет данные пользователя.
+func (a *app) UpdateUserData(
+	ctx context.Context,
+	userID int64,
+	req entities.UpdateUserDataRequest,
+) (entities.UserData, error) {
+	return a.userDataService.UpdateUserData(ctx, userID, req)
+}
+
+// DeleteUserData удаляет данные пользователя.
+func (a *app) DeleteUserData(
+	ctx context.Context,
+	userID int64,
+	req entities.DeleteUserDataRequest,
+) error {
+	return a.userDataService.DeleteUserData(ctx, userID, req)
 }
 
 // NewApp создаёт экземпляр приложения.

@@ -3,9 +3,11 @@ package app
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/bazueva/goph-keeper/internal/app/mocks"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
+	"github.com/bazueva/goph-keeper/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
@@ -859,5 +861,259 @@ func TestGetUserData(t *testing.T) {
 
 		require.ErrorIs(t, err, expectedErr)
 		require.Zero(t, result)
+	})
+}
+
+func TestListUserData(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+
+	expectedData := []entities.UserData{
+		{
+			ID:            uuid.New(),
+			UserID:        userID,
+			Type:          entities.UserDataTypeCredentials,
+			EncryptedData: []byte("encrypted-data"),
+			Nonce:         make([]byte, 12),
+			Version:       1,
+		},
+		{
+			ID:            uuid.New(),
+			UserID:        userID,
+			Type:          entities.UserDataTypeBinary,
+			EncryptedData: []byte("encrypted-metadata"),
+			Nonce:         make([]byte, 12),
+			Version:       1,
+		},
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		p := pagination.NewPagination(1, 20)
+
+		userDataService.EXPECT().
+			ListUserData(ctx, userID, p).
+			Return(expectedData, nil)
+
+		result, err := application.ListUserData(
+			ctx,
+			userID,
+			p,
+		)
+
+		require.NoError(t, err)
+		require.Equal(t, expectedData, result)
+	})
+
+	t.Run("service error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		p := pagination.NewPagination(1, 20)
+
+		expectedErr := errors.New("database error")
+
+		userDataService.EXPECT().
+			ListUserData(ctx, userID, p).
+			Return(nil, expectedErr)
+
+		result, err := application.ListUserData(
+			ctx,
+			userID,
+			p,
+		)
+
+		require.ErrorIs(t, err, expectedErr)
+		require.Nil(t, result)
+	})
+}
+
+func TestUpdateUserData(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+	dataID := uuid.New()
+	now := time.Now().UTC()
+
+	req := entities.UpdateUserDataRequest{
+		DataID:        dataID,
+		Version:       1,
+		EncryptedData: []byte("updated-encrypted-data"),
+		Nonce:         make([]byte, 12),
+	}
+
+	expectedData := entities.UserData{
+		ID:            dataID,
+		UserID:        userID,
+		Type:          entities.UserDataTypeCredentials,
+		EncryptedData: req.EncryptedData,
+		Nonce:         req.Nonce,
+		Version:       2,
+		CreatedAt:     now.Add(-time.Hour),
+		UpdatedAt:     now,
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		userDataService.EXPECT().
+			UpdateUserData(ctx, userID, req).
+			Return(expectedData, nil)
+
+		result, err := application.UpdateUserData(
+			ctx,
+			userID,
+			req,
+		)
+
+		require.NoError(t, err)
+		require.Equal(t, expectedData, result)
+	})
+
+	t.Run("service error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		expectedErr := entities.ErrUserDataVersionConflict
+
+		userDataService.EXPECT().
+			UpdateUserData(ctx, userID, req).
+			Return(entities.UserData{}, expectedErr)
+
+		result, err := application.UpdateUserData(
+			ctx,
+			userID,
+			req,
+		)
+
+		require.ErrorIs(t, err, expectedErr)
+		require.Zero(t, result)
+	})
+}
+
+func TestDeleteUserData(t *testing.T) {
+	t.Parallel()
+
+	userID := int64(1)
+
+	req := entities.DeleteUserDataRequest{
+		DataID:  uuid.New(),
+		Version: 1,
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		userDataService.EXPECT().
+			DeleteUserData(ctx, userID, req).
+			Return(nil)
+
+		err := application.DeleteUserData(ctx, userID, req)
+
+		require.NoError(t, err)
+	})
+
+	t.Run("service error", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := t.Context()
+
+		userService := mocks.NewUserService(t)
+		sessionService := mocks.NewSessionService(t)
+		vaultService := mocks.NewVaultService(t)
+		userDataService := mocks.NewUserDataService(t)
+
+		application := NewApp(
+			userService,
+			sessionService,
+			vaultService,
+			userDataService,
+			zap.NewNop(),
+		)
+
+		expectedErr := entities.ErrUserDataVersionConflict
+
+		userDataService.EXPECT().
+			DeleteUserData(ctx, userID, req).
+			Return(expectedErr)
+
+		err := application.DeleteUserData(ctx, userID, req)
+
+		require.ErrorIs(t, err, expectedErr)
 	})
 }

@@ -22,6 +22,8 @@ const (
 	UserDataService_CreateUserData_FullMethodName = "/gophkeeper.UserDataService/CreateUserData"
 	UserDataService_GetUserData_FullMethodName    = "/gophkeeper.UserDataService/GetUserData"
 	UserDataService_ListUserData_FullMethodName   = "/gophkeeper.UserDataService/ListUserData"
+	UserDataService_UpdateUserData_FullMethodName = "/gophkeeper.UserDataService/UpdateUserData"
+	UserDataService_DeleteUserData_FullMethodName = "/gophkeeper.UserDataService/DeleteUserData"
 )
 
 // UserDataServiceClient is the client API for UserDataService service.
@@ -31,12 +33,16 @@ const (
 // UserDataService предоставляет методы управления
 // приватными данными пользователей.
 type UserDataServiceClient interface {
-	// CreateUserData создаёт запись приватных данных пользователя.
+	// CreateUserData создаёт запись данных пользователя.
 	CreateUserData(ctx context.Context, in *CreateUserDataRequest, opts ...grpc.CallOption) (*CreateUserDataResponse, error)
-	// GetUserData возвращает запись приватных данных пользователя.
+	// GetUserData возвращает запись данных пользователя.
 	GetUserData(ctx context.Context, in *GetUserDataRequest, opts ...grpc.CallOption) (*GetUserDataResponse, error)
-	// ListUserData возвращает список приватных записей пользователя.
+	// ListUserData возвращает список записей пользователя.
 	ListUserData(ctx context.Context, in *ListUserDataRequest, opts ...grpc.CallOption) (*ListUserDataResponse, error)
+	// UpdateUserData обновляет данные пользователя.
+	UpdateUserData(ctx context.Context, in *UpdateUserDataRequest, opts ...grpc.CallOption) (*UpdateUserDataResponse, error)
+	// DeleteUserData удаляет данные пользователя.
+	DeleteUserData(ctx context.Context, in *DeleteUserDataRequest, opts ...grpc.CallOption) (*DeleteUserDataResponse, error)
 }
 
 type userDataServiceClient struct {
@@ -77,6 +83,26 @@ func (c *userDataServiceClient) ListUserData(ctx context.Context, in *ListUserDa
 	return out, nil
 }
 
+func (c *userDataServiceClient) UpdateUserData(ctx context.Context, in *UpdateUserDataRequest, opts ...grpc.CallOption) (*UpdateUserDataResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateUserDataResponse)
+	err := c.cc.Invoke(ctx, UserDataService_UpdateUserData_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userDataServiceClient) DeleteUserData(ctx context.Context, in *DeleteUserDataRequest, opts ...grpc.CallOption) (*DeleteUserDataResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteUserDataResponse)
+	err := c.cc.Invoke(ctx, UserDataService_DeleteUserData_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserDataServiceServer is the server API for UserDataService service.
 // All implementations must embed UnimplementedUserDataServiceServer
 // for forward compatibility.
@@ -84,12 +110,16 @@ func (c *userDataServiceClient) ListUserData(ctx context.Context, in *ListUserDa
 // UserDataService предоставляет методы управления
 // приватными данными пользователей.
 type UserDataServiceServer interface {
-	// CreateUserData создаёт запись приватных данных пользователя.
+	// CreateUserData создаёт запись данных пользователя.
 	CreateUserData(context.Context, *CreateUserDataRequest) (*CreateUserDataResponse, error)
-	// GetUserData возвращает запись приватных данных пользователя.
+	// GetUserData возвращает запись данных пользователя.
 	GetUserData(context.Context, *GetUserDataRequest) (*GetUserDataResponse, error)
-	// ListUserData возвращает список приватных записей пользователя.
+	// ListUserData возвращает список записей пользователя.
 	ListUserData(context.Context, *ListUserDataRequest) (*ListUserDataResponse, error)
+	// UpdateUserData обновляет данные пользователя.
+	UpdateUserData(context.Context, *UpdateUserDataRequest) (*UpdateUserDataResponse, error)
+	// DeleteUserData удаляет данные пользователя.
+	DeleteUserData(context.Context, *DeleteUserDataRequest) (*DeleteUserDataResponse, error)
 	mustEmbedUnimplementedUserDataServiceServer()
 }
 
@@ -108,6 +138,12 @@ func (UnimplementedUserDataServiceServer) GetUserData(context.Context, *GetUserD
 }
 func (UnimplementedUserDataServiceServer) ListUserData(context.Context, *ListUserDataRequest) (*ListUserDataResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListUserData not implemented")
+}
+func (UnimplementedUserDataServiceServer) UpdateUserData(context.Context, *UpdateUserDataRequest) (*UpdateUserDataResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateUserData not implemented")
+}
+func (UnimplementedUserDataServiceServer) DeleteUserData(context.Context, *DeleteUserDataRequest) (*DeleteUserDataResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteUserData not implemented")
 }
 func (UnimplementedUserDataServiceServer) mustEmbedUnimplementedUserDataServiceServer() {}
 func (UnimplementedUserDataServiceServer) testEmbeddedByValue()                         {}
@@ -184,6 +220,42 @@ func _UserDataService_ListUserData_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserDataService_UpdateUserData_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateUserDataRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserDataServiceServer).UpdateUserData(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserDataService_UpdateUserData_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserDataServiceServer).UpdateUserData(ctx, req.(*UpdateUserDataRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserDataService_DeleteUserData_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteUserDataRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserDataServiceServer).DeleteUserData(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserDataService_DeleteUserData_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserDataServiceServer).DeleteUserData(ctx, req.(*DeleteUserDataRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserDataService_ServiceDesc is the grpc.ServiceDesc for UserDataService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -202,6 +274,14 @@ var UserDataService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListUserData",
 			Handler:    _UserDataService_ListUserData_Handler,
+		},
+		{
+			MethodName: "UpdateUserData",
+			Handler:    _UserDataService_UpdateUserData_Handler,
+		},
+		{
+			MethodName: "DeleteUserData",
+			Handler:    _UserDataService_DeleteUserData_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

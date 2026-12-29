@@ -167,6 +167,8 @@ func TestDelete(t *testing.T) {
 	t.Parallel()
 
 	userID := int64(1)
+	fileName := "test.bin"
+	data := []byte("encrypted-data")
 
 	t.Run("success", func(t *testing.T) {
 		t.Parallel()
@@ -176,20 +178,21 @@ func TestDelete(t *testing.T) {
 		storage, err := NewStorage(directory)
 		require.NoError(t, err)
 
-		fileName, err := storage.Save(
-			userID,
-			[]byte("encrypted-data"),
-		)
+		savedFileName, err := storage.Save(userID, data)
 		require.NoError(t, err)
 
-		filePath := filepath.Join(directory, "1", fileName)
+		filePath := filepath.Join(
+			storage.userDirectory(userID),
+			savedFileName,
+		)
 
 		require.FileExists(t, filePath)
 
-		err = storage.Delete(userID, fileName)
+		err = storage.Delete(userID, savedFileName)
 
 		require.NoError(t, err)
 		require.NoFileExists(t, filePath)
+		require.DirExists(t, storage.userDirectory(userID))
 	})
 
 	t.Run("file not found", func(t *testing.T) {
@@ -198,31 +201,26 @@ func TestDelete(t *testing.T) {
 		storage, err := NewStorage(t.TempDir())
 		require.NoError(t, err)
 
-		err = storage.Delete(userID, "not-found.bin")
+		require.NoError(t, os.MkdirAll(
+			storage.userDirectory(userID),
+			0700,
+		))
+
+		err = storage.Delete(userID, fileName)
 
 		require.NoError(t, err)
 	})
 
-	t.Run("different users", func(t *testing.T) {
+	t.Run("user directory not found", func(t *testing.T) {
 		t.Parallel()
 
-		directory := t.TempDir()
-
-		storage, err := NewStorage(directory)
+		storage, err := NewStorage(t.TempDir())
 		require.NoError(t, err)
 
-		fileName, err := storage.Save(
-			1,
-			[]byte("encrypted-data"),
-		)
-		require.NoError(t, err)
-
-		filePath := filepath.Join(directory, "1", fileName)
-
-		err = storage.Delete(2, fileName)
+		err = storage.Delete(userID, fileName)
 
 		require.NoError(t, err)
-		require.FileExists(t, filePath)
+		require.NoDirExists(t, storage.userDirectory(userID))
 	})
 
 	t.Run("invalid user id", func(t *testing.T) {
@@ -231,7 +229,7 @@ func TestDelete(t *testing.T) {
 		storage, err := NewStorage(t.TempDir())
 		require.NoError(t, err)
 
-		err = storage.Delete(0, "file.bin")
+		err = storage.Delete(0, fileName)
 
 		require.EqualError(t, err, "invalid user id")
 	})
@@ -239,59 +237,87 @@ func TestDelete(t *testing.T) {
 	t.Run("invalid file name", func(t *testing.T) {
 		t.Parallel()
 
-		directory := t.TempDir()
-
-		storageDirectory := filepath.Join(directory, "storage")
-
-		storage, err := NewStorage(storageDirectory)
+		storage, err := NewStorage(t.TempDir())
 		require.NoError(t, err)
-
-		outsideFile := filepath.Join(directory, "outside.bin")
-
-		require.NoError(t, os.WriteFile(
-			outsideFile,
-			[]byte("test"),
-			0600,
-		))
 
 		fileNames := []string{
 			"",
-			"../outside.bin",
-			"subdirectory/file.bin",
-			outsideFile,
-			"file.txt",
+			"../test.bin",
+			"directory/test.bin",
+			"test.txt",
 		}
 
-		for _, fileName := range fileNames {
-			err := storage.Delete(userID, fileName)
+		for _, name := range fileNames {
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
 
-			require.EqualError(t, err, "invalid file name")
+				err := storage.Delete(userID, name)
+
+				require.EqualError(t, err, "invalid file name")
+			})
 		}
-
-		require.FileExists(t, outsideFile)
 	})
 
-	t.Run("delete error", func(t *testing.T) {
+	t.Run("open user directory error", func(t *testing.T) {
 		t.Parallel()
 
-		directory := t.TempDir()
-
-		storage, err := NewStorage(directory)
+		storage, err := NewStorage(t.TempDir())
 		require.NoError(t, err)
 
-		fileName := "directory.bin"
-		filePath := filepath.Join(directory, "1", fileName)
+		require.NoError(t, os.WriteFile(
+			storage.userDirectory(userID),
+			data,
+			0600,
+		))
+
+		err = storage.Delete(userID, fileName)
+
+		require.ErrorContains(t, err, "open user directory:")
+	})
+
+	t.Run("delete file error", func(t *testing.T) {
+		t.Parallel()
+
+		storage, err := NewStorage(t.TempDir())
+		require.NoError(t, err)
+
+		filePath := filepath.Join(
+			storage.userDirectory(userID),
+			fileName,
+		)
 
 		require.NoError(t, os.MkdirAll(filePath, 0700))
+
 		require.NoError(t, os.WriteFile(
-			filepath.Join(filePath, "file"),
-			[]byte("test"),
+			filepath.Join(filePath, "nested.bin"),
+			data,
 			0600,
 		))
 
 		err = storage.Delete(userID, fileName)
 
 		require.ErrorContains(t, err, "delete file:")
+		require.DirExists(t, filePath)
+	})
+
+	t.Run("another user file is not deleted", func(t *testing.T) {
+		t.Parallel()
+
+		storage, err := NewStorage(t.TempDir())
+		require.NoError(t, err)
+
+		anotherUserID := int64(2)
+
+		savedFileName, err := storage.Save(anotherUserID, data)
+		require.NoError(t, err)
+
+		err = storage.Delete(userID, savedFileName)
+		require.NoError(t, err)
+
+		result, err := storage.Read(anotherUserID, savedFileName)
+
+		require.NoError(t, err)
+		require.Equal(t, data, result)
 	})
 }
 

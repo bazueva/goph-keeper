@@ -8,6 +8,7 @@ import (
 	"context"
 
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
+	"github.com/bazueva/goph-keeper/internal/pagination"
 	"github.com/google/uuid"
 	mock "github.com/stretchr/testify/mock"
 )
@@ -129,6 +130,69 @@ func (_c *UserDataService_CreateUserData_Call) RunAndReturn(run func(ctx context
 	return _c
 }
 
+// DeleteUserData provides a mock function for the type UserDataService
+func (_mock *UserDataService) DeleteUserData(ctx context.Context, userID int64, req entities.DeleteUserDataRequest) error {
+	ret := _mock.Called(ctx, userID, req)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteUserData")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, entities.DeleteUserDataRequest) error); ok {
+		r0 = returnFunc(ctx, userID, req)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// UserDataService_DeleteUserData_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteUserData'
+type UserDataService_DeleteUserData_Call struct {
+	*mock.Call
+}
+
+// DeleteUserData is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int64
+//   - req entities.DeleteUserDataRequest
+func (_e *UserDataService_Expecter) DeleteUserData(ctx any, userID any, req any) *UserDataService_DeleteUserData_Call {
+	return &UserDataService_DeleteUserData_Call{Call: _e.mock.On("DeleteUserData", ctx, userID, req)}
+}
+
+func (_c *UserDataService_DeleteUserData_Call) Run(run func(ctx context.Context, userID int64, req entities.DeleteUserDataRequest)) *UserDataService_DeleteUserData_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 entities.DeleteUserDataRequest
+		if args[2] != nil {
+			arg2 = args[2].(entities.DeleteUserDataRequest)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *UserDataService_DeleteUserData_Call) Return(err error) *UserDataService_DeleteUserData_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *UserDataService_DeleteUserData_Call) RunAndReturn(run func(ctx context.Context, userID int64, req entities.DeleteUserDataRequest) error) *UserDataService_DeleteUserData_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetUserData provides a mock function for the type UserDataService
 func (_mock *UserDataService) GetUserData(ctx context.Context, userID int64, dataID uuid.UUID) (entities.UserData, error) {
 	ret := _mock.Called(ctx, userID, dataID)
@@ -197,6 +261,152 @@ func (_c *UserDataService_GetUserData_Call) Return(userData entities.UserData, e
 }
 
 func (_c *UserDataService_GetUserData_Call) RunAndReturn(run func(ctx context.Context, userID int64, dataID uuid.UUID) (entities.UserData, error)) *UserDataService_GetUserData_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListUserData provides a mock function for the type UserDataService
+func (_mock *UserDataService) ListUserData(ctx context.Context, userID int64, p *pagination.Pagination) ([]entities.UserData, error) {
+	ret := _mock.Called(ctx, userID, p)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListUserData")
+	}
+
+	var r0 []entities.UserData
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, *pagination.Pagination) ([]entities.UserData, error)); ok {
+		return returnFunc(ctx, userID, p)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, *pagination.Pagination) []entities.UserData); ok {
+		r0 = returnFunc(ctx, userID, p)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]entities.UserData)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int64, *pagination.Pagination) error); ok {
+		r1 = returnFunc(ctx, userID, p)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// UserDataService_ListUserData_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListUserData'
+type UserDataService_ListUserData_Call struct {
+	*mock.Call
+}
+
+// ListUserData is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int64
+//   - p *pagination.Pagination
+func (_e *UserDataService_Expecter) ListUserData(ctx any, userID any, p any) *UserDataService_ListUserData_Call {
+	return &UserDataService_ListUserData_Call{Call: _e.mock.On("ListUserData", ctx, userID, p)}
+}
+
+func (_c *UserDataService_ListUserData_Call) Run(run func(ctx context.Context, userID int64, p *pagination.Pagination)) *UserDataService_ListUserData_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 *pagination.Pagination
+		if args[2] != nil {
+			arg2 = args[2].(*pagination.Pagination)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *UserDataService_ListUserData_Call) Return(userDatas []entities.UserData, err error) *UserDataService_ListUserData_Call {
+	_c.Call.Return(userDatas, err)
+	return _c
+}
+
+func (_c *UserDataService_ListUserData_Call) RunAndReturn(run func(ctx context.Context, userID int64, p *pagination.Pagination) ([]entities.UserData, error)) *UserDataService_ListUserData_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateUserData provides a mock function for the type UserDataService
+func (_mock *UserDataService) UpdateUserData(ctx context.Context, userID int64, req entities.UpdateUserDataRequest) (entities.UserData, error) {
+	ret := _mock.Called(ctx, userID, req)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateUserData")
+	}
+
+	var r0 entities.UserData
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, entities.UpdateUserDataRequest) (entities.UserData, error)); ok {
+		return returnFunc(ctx, userID, req)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, entities.UpdateUserDataRequest) entities.UserData); ok {
+		r0 = returnFunc(ctx, userID, req)
+	} else {
+		r0 = ret.Get(0).(entities.UserData)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int64, entities.UpdateUserDataRequest) error); ok {
+		r1 = returnFunc(ctx, userID, req)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// UserDataService_UpdateUserData_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateUserData'
+type UserDataService_UpdateUserData_Call struct {
+	*mock.Call
+}
+
+// UpdateUserData is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int64
+//   - req entities.UpdateUserDataRequest
+func (_e *UserDataService_Expecter) UpdateUserData(ctx any, userID any, req any) *UserDataService_UpdateUserData_Call {
+	return &UserDataService_UpdateUserData_Call{Call: _e.mock.On("UpdateUserData", ctx, userID, req)}
+}
+
+func (_c *UserDataService_UpdateUserData_Call) Run(run func(ctx context.Context, userID int64, req entities.UpdateUserDataRequest)) *UserDataService_UpdateUserData_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 entities.UpdateUserDataRequest
+		if args[2] != nil {
+			arg2 = args[2].(entities.UpdateUserDataRequest)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *UserDataService_UpdateUserData_Call) Return(userData entities.UserData, err error) *UserDataService_UpdateUserData_Call {
+	_c.Call.Return(userData, err)
+	return _c
+}
+
+func (_c *UserDataService_UpdateUserData_Call) RunAndReturn(run func(ctx context.Context, userID int64, req entities.UpdateUserDataRequest) (entities.UserData, error)) *UserDataService_UpdateUserData_Call {
 	_c.Call.Return(run)
 	return _c
 }

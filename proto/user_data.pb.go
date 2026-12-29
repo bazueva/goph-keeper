@@ -577,6 +577,235 @@ func (x *ListUserDataResponse) GetTotalPages() uint64 {
 	return 0
 }
 
+// UpdateUserDataRequest содержит данные для обновления
+// существующей записи пользователя.
+type UpdateUserDataRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserDataId    string                 `protobuf:"bytes,1,opt,name=user_data_id,json=userDataId,proto3" json:"user_data_id,omitempty"`
+	Version       uint32                 `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
+	EncryptedData []byte                 `protobuf:"bytes,3,opt,name=encrypted_data,json=encryptedData,proto3" json:"encrypted_data,omitempty"`
+	Nonce         []byte                 `protobuf:"bytes,4,opt,name=nonce,proto3" json:"nonce,omitempty"`
+	BinaryData    []byte                 `protobuf:"bytes,5,opt,name=binary_data,json=binaryData,proto3" json:"binary_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateUserDataRequest) Reset() {
+	*x = UpdateUserDataRequest{}
+	mi := &file_proto_user_data_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateUserDataRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateUserDataRequest) ProtoMessage() {}
+
+func (x *UpdateUserDataRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_data_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateUserDataRequest.ProtoReflect.Descriptor instead.
+func (*UpdateUserDataRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_data_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UpdateUserDataRequest) GetUserDataId() string {
+	if x != nil {
+		return x.UserDataId
+	}
+	return ""
+}
+
+func (x *UpdateUserDataRequest) GetVersion() uint32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *UpdateUserDataRequest) GetEncryptedData() []byte {
+	if x != nil {
+		return x.EncryptedData
+	}
+	return nil
+}
+
+func (x *UpdateUserDataRequest) GetNonce() []byte {
+	if x != nil {
+		return x.Nonce
+	}
+	return nil
+}
+
+func (x *UpdateUserDataRequest) GetBinaryData() []byte {
+	if x != nil {
+		return x.BinaryData
+	}
+	return nil
+}
+
+// UpdateUserDataResponse содержит результат обновления записи.
+type UpdateUserDataResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserDataId    string                 `protobuf:"bytes,1,opt,name=user_data_id,json=userDataId,proto3" json:"user_data_id,omitempty"`
+	Version       uint32                 `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateUserDataResponse) Reset() {
+	*x = UpdateUserDataResponse{}
+	mi := &file_proto_user_data_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateUserDataResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateUserDataResponse) ProtoMessage() {}
+
+func (x *UpdateUserDataResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_data_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateUserDataResponse.ProtoReflect.Descriptor instead.
+func (*UpdateUserDataResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_data_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *UpdateUserDataResponse) GetUserDataId() string {
+	if x != nil {
+		return x.UserDataId
+	}
+	return ""
+}
+
+func (x *UpdateUserDataResponse) GetVersion() uint32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *UpdateUserDataResponse) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+// DeleteUserDataRequest данные для удаления записи.
+type DeleteUserDataRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserDataId    string                 `protobuf:"bytes,1,opt,name=user_data_id,json=userDataId,proto3" json:"user_data_id,omitempty"`
+	Version       uint32                 `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteUserDataRequest) Reset() {
+	*x = DeleteUserDataRequest{}
+	mi := &file_proto_user_data_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteUserDataRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteUserDataRequest) ProtoMessage() {}
+
+func (x *DeleteUserDataRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_data_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteUserDataRequest.ProtoReflect.Descriptor instead.
+func (*DeleteUserDataRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_data_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *DeleteUserDataRequest) GetUserDataId() string {
+	if x != nil {
+		return x.UserDataId
+	}
+	return ""
+}
+
+func (x *DeleteUserDataRequest) GetVersion() uint32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+// DeleteUserDataResponse содержит результат удаления записи.
+type DeleteUserDataResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteUserDataResponse) Reset() {
+	*x = DeleteUserDataResponse{}
+	mi := &file_proto_user_data_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteUserDataResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteUserDataResponse) ProtoMessage() {}
+
+func (x *DeleteUserDataResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_data_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteUserDataResponse.ProtoReflect.Descriptor instead.
+func (*DeleteUserDataResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_data_proto_rawDescGZIP(), []int{10}
+}
+
 var File_proto_user_data_proto protoreflect.FileDescriptor
 
 const file_proto_user_data_proto_rawDesc = "" +
@@ -632,17 +861,38 @@ const file_proto_user_data_proto_rawDesc = "" +
 	"\vtotal_items\x18\x04 \x01(\x04R\n" +
 	"totalItems\x12\x1f\n" +
 	"\vtotal_pages\x18\x05 \x01(\x04R\n" +
-	"totalPages*\x9b\x01\n" +
+	"totalPages\"\xb1\x01\n" +
+	"\x15UpdateUserDataRequest\x12 \n" +
+	"\fuser_data_id\x18\x01 \x01(\tR\n" +
+	"userDataId\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\rR\aversion\x12%\n" +
+	"\x0eencrypted_data\x18\x03 \x01(\fR\rencryptedData\x12\x14\n" +
+	"\x05nonce\x18\x04 \x01(\fR\x05nonce\x12\x1f\n" +
+	"\vbinary_data\x18\x05 \x01(\fR\n" +
+	"binaryData\"\x8f\x01\n" +
+	"\x16UpdateUserDataResponse\x12 \n" +
+	"\fuser_data_id\x18\x01 \x01(\tR\n" +
+	"userDataId\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\rR\aversion\x129\n" +
+	"\n" +
+	"updated_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"S\n" +
+	"\x15DeleteUserDataRequest\x12 \n" +
+	"\fuser_data_id\x18\x01 \x01(\tR\n" +
+	"userDataId\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\rR\aversion\"\x18\n" +
+	"\x16DeleteUserDataResponse*\x9b\x01\n" +
 	"\fUserDataType\x12\x1e\n" +
 	"\x1aUSER_DATA_TYPE_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aUSER_DATA_TYPE_CREDENTIALS\x10\x01\x12\x17\n" +
 	"\x13USER_DATA_TYPE_TEXT\x10\x02\x12\x19\n" +
 	"\x15USER_DATA_TYPE_BINARY\x10\x03\x12\x17\n" +
-	"\x13USER_DATA_TYPE_CARD\x10\x042\x8d\x02\n" +
+	"\x13USER_DATA_TYPE_CARD\x10\x042\xbf\x03\n" +
 	"\x0fUserDataService\x12W\n" +
 	"\x0eCreateUserData\x12!.gophkeeper.CreateUserDataRequest\x1a\".gophkeeper.CreateUserDataResponse\x12N\n" +
 	"\vGetUserData\x12\x1e.gophkeeper.GetUserDataRequest\x1a\x1f.gophkeeper.GetUserDataResponse\x12Q\n" +
-	"\fListUserData\x12\x1f.gophkeeper.ListUserDataRequest\x1a .gophkeeper.ListUserDataResponseB&Z$github.com/bazueva/goph-keeper/protob\x06proto3"
+	"\fListUserData\x12\x1f.gophkeeper.ListUserDataRequest\x1a .gophkeeper.ListUserDataResponse\x12W\n" +
+	"\x0eUpdateUserData\x12!.gophkeeper.UpdateUserDataRequest\x1a\".gophkeeper.UpdateUserDataResponse\x12W\n" +
+	"\x0eDeleteUserData\x12!.gophkeeper.DeleteUserDataRequest\x1a\".gophkeeper.DeleteUserDataResponseB&Z$github.com/bazueva/goph-keeper/protob\x06proto3"
 
 var (
 	file_proto_user_data_proto_rawDescOnce sync.Once
@@ -657,7 +907,7 @@ func file_proto_user_data_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_user_data_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_user_data_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_proto_user_data_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_proto_user_data_proto_goTypes = []any{
 	(UserDataType)(0),              // 0: gophkeeper.UserDataType
 	(*GetUserDataRequest)(nil),     // 1: gophkeeper.GetUserDataRequest
@@ -667,29 +917,38 @@ var file_proto_user_data_proto_goTypes = []any{
 	(*ListUserDataRequest)(nil),    // 5: gophkeeper.ListUserDataRequest
 	(*UserDataListItem)(nil),       // 6: gophkeeper.UserDataListItem
 	(*ListUserDataResponse)(nil),   // 7: gophkeeper.ListUserDataResponse
-	(*timestamppb.Timestamp)(nil),  // 8: google.protobuf.Timestamp
+	(*UpdateUserDataRequest)(nil),  // 8: gophkeeper.UpdateUserDataRequest
+	(*UpdateUserDataResponse)(nil), // 9: gophkeeper.UpdateUserDataResponse
+	(*DeleteUserDataRequest)(nil),  // 10: gophkeeper.DeleteUserDataRequest
+	(*DeleteUserDataResponse)(nil), // 11: gophkeeper.DeleteUserDataResponse
+	(*timestamppb.Timestamp)(nil),  // 12: google.protobuf.Timestamp
 }
 var file_proto_user_data_proto_depIdxs = []int32{
 	0,  // 0: gophkeeper.GetUserDataResponse.type:type_name -> gophkeeper.UserDataType
-	8,  // 1: gophkeeper.GetUserDataResponse.created_at:type_name -> google.protobuf.Timestamp
-	8,  // 2: gophkeeper.GetUserDataResponse.updated_at:type_name -> google.protobuf.Timestamp
+	12, // 1: gophkeeper.GetUserDataResponse.created_at:type_name -> google.protobuf.Timestamp
+	12, // 2: gophkeeper.GetUserDataResponse.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: gophkeeper.CreateUserDataRequest.type:type_name -> gophkeeper.UserDataType
-	8,  // 4: gophkeeper.CreateUserDataResponse.created_at:type_name -> google.protobuf.Timestamp
+	12, // 4: gophkeeper.CreateUserDataResponse.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 5: gophkeeper.UserDataListItem.type:type_name -> gophkeeper.UserDataType
-	8,  // 6: gophkeeper.UserDataListItem.created_at:type_name -> google.protobuf.Timestamp
-	8,  // 7: gophkeeper.UserDataListItem.updated_at:type_name -> google.protobuf.Timestamp
+	12, // 6: gophkeeper.UserDataListItem.created_at:type_name -> google.protobuf.Timestamp
+	12, // 7: gophkeeper.UserDataListItem.updated_at:type_name -> google.protobuf.Timestamp
 	6,  // 8: gophkeeper.ListUserDataResponse.items:type_name -> gophkeeper.UserDataListItem
-	3,  // 9: gophkeeper.UserDataService.CreateUserData:input_type -> gophkeeper.CreateUserDataRequest
-	1,  // 10: gophkeeper.UserDataService.GetUserData:input_type -> gophkeeper.GetUserDataRequest
-	5,  // 11: gophkeeper.UserDataService.ListUserData:input_type -> gophkeeper.ListUserDataRequest
-	4,  // 12: gophkeeper.UserDataService.CreateUserData:output_type -> gophkeeper.CreateUserDataResponse
-	2,  // 13: gophkeeper.UserDataService.GetUserData:output_type -> gophkeeper.GetUserDataResponse
-	7,  // 14: gophkeeper.UserDataService.ListUserData:output_type -> gophkeeper.ListUserDataResponse
-	12, // [12:15] is the sub-list for method output_type
-	9,  // [9:12] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	12, // 9: gophkeeper.UpdateUserDataResponse.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 10: gophkeeper.UserDataService.CreateUserData:input_type -> gophkeeper.CreateUserDataRequest
+	1,  // 11: gophkeeper.UserDataService.GetUserData:input_type -> gophkeeper.GetUserDataRequest
+	5,  // 12: gophkeeper.UserDataService.ListUserData:input_type -> gophkeeper.ListUserDataRequest
+	8,  // 13: gophkeeper.UserDataService.UpdateUserData:input_type -> gophkeeper.UpdateUserDataRequest
+	10, // 14: gophkeeper.UserDataService.DeleteUserData:input_type -> gophkeeper.DeleteUserDataRequest
+	4,  // 15: gophkeeper.UserDataService.CreateUserData:output_type -> gophkeeper.CreateUserDataResponse
+	2,  // 16: gophkeeper.UserDataService.GetUserData:output_type -> gophkeeper.GetUserDataResponse
+	7,  // 17: gophkeeper.UserDataService.ListUserData:output_type -> gophkeeper.ListUserDataResponse
+	9,  // 18: gophkeeper.UserDataService.UpdateUserData:output_type -> gophkeeper.UpdateUserDataResponse
+	11, // 19: gophkeeper.UserDataService.DeleteUserData:output_type -> gophkeeper.DeleteUserDataResponse
+	15, // [15:20] is the sub-list for method output_type
+	10, // [10:15] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_proto_user_data_proto_init() }
@@ -703,7 +962,7 @@ func file_proto_user_data_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_data_proto_rawDesc), len(file_proto_user_data_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   7,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

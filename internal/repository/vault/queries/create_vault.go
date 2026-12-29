@@ -6,7 +6,7 @@ import (
 	"github.com/go-jet/jet/v2/postgres"
 )
 
-// NewCreateVault создаёт запрос для добавления хранилища.
+// NewCreateVault запрос для добавления хранилища.
 func NewCreateVault(vault entities.Vault) postgres.InsertStatement {
 	return table.Vaults.
 		INSERT(
