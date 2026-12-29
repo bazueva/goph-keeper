@@ -12,7 +12,9 @@ const (
 	defaultArgonMemory  = 64 * 1024
 	defaultArgonThreads = 4
 	defaultArgonKeyLen  = 32
-	vaultSaltSize       = 16
+
+	vaultSaltSize    = 16
+	encryptedKeySize = 60
 )
 
 // VaultRepository определяет методы работы с хранилищами.
@@ -46,7 +48,7 @@ func (s *service) CreateVault(
 	encryptedKey []byte,
 	salt []byte,
 ) (entities.Vault, error) {
-	if len(encryptedKey) == 0 {
+	if len(encryptedKey) != encryptedKeySize {
 		return entities.Vault{}, entities.ErrInvalidEncryptedKey
 	}
 

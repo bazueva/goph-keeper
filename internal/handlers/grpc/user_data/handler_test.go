@@ -850,6 +850,28 @@ func TestUpdateUserData(t *testing.T) {
 		require.ErrorIs(t, err, expectedErr)
 		require.Nil(t, response)
 	})
+
+	t.Run("nil user data id", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(t.Context(), authcontext.AuthData{
+			UserID: userID,
+		})
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		response, err := handler.UpdateUserData(
+			ctx,
+			&proto.UpdateUserDataRequest{
+				UserDataId: uuid.Nil.String(),
+				Version:    1,
+			},
+		)
+
+		require.ErrorIs(t, err, entities.ErrInvalidUserDataID)
+		require.Nil(t, response)
+	})
 }
 
 func TestDeleteUserData(t *testing.T) {
@@ -955,6 +977,28 @@ func TestDeleteUserData(t *testing.T) {
 		response, err := handler.DeleteUserData(ctx, request)
 
 		require.ErrorIs(t, err, expectedErr)
+		require.Nil(t, response)
+	})
+
+	t.Run("nil user data id", func(t *testing.T) {
+		t.Parallel()
+
+		ctx := authcontext.WithAuthData(t.Context(), authcontext.AuthData{
+			UserID: userID,
+		})
+
+		application := mocks.NewApplication(t)
+		handler := NewHandler(application)
+
+		response, err := handler.DeleteUserData(
+			ctx,
+			&proto.DeleteUserDataRequest{
+				UserDataId: uuid.Nil.String(),
+				Version:    1,
+			},
+		)
+
+		require.ErrorIs(t, err, entities.ErrInvalidUserDataID)
 		require.Nil(t, response)
 	})
 }

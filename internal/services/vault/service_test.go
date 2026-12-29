@@ -15,7 +15,7 @@ func TestCreateVault(t *testing.T) {
 	t.Parallel()
 
 	userID := int64(1)
-	encryptedKey := []byte("encrypted-key")
+	encryptedKey := make([]byte, 60)
 	salt := []byte("1234567890123456")
 
 	vault := entities.Vault{
@@ -57,20 +57,41 @@ func TestCreateVault(t *testing.T) {
 	t.Run("invalid encrypted key", func(t *testing.T) {
 		t.Parallel()
 
-		repository := mocks.NewVaultRepository(t)
-		service := NewService(repository)
+		tests := []struct {
+			name         string
+			encryptedKey []byte
+		}{
+			{
+				name: "empty key",
+			},
+			{
+				name:         "key too short",
+				encryptedKey: make([]byte, 59),
+			},
+			{
+				name:         "key too long",
+				encryptedKey: make([]byte, 61),
+			},
+		}
 
-		result, err := service.CreateVault(
-			t.Context(),
-			userID,
-			nil,
-			salt,
-		)
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				t.Parallel()
 
-		require.ErrorIs(t, err, entities.ErrInvalidEncryptedKey)
-		require.Empty(t, result)
+				repository := mocks.NewVaultRepository(t)
+				service := NewService(repository)
 
-		repository.AssertNumberOfCalls(t, "Create", 0)
+				result, err := service.CreateVault(
+					t.Context(),
+					userID,
+					tt.encryptedKey,
+					salt,
+				)
+
+				require.ErrorIs(t, err, entities.ErrInvalidEncryptedKey)
+				require.Zero(t, result)
+			})
+		}
 	})
 
 	t.Run("invalid salt", func(t *testing.T) {

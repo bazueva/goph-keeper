@@ -13,6 +13,9 @@ import (
 
 const (
 	nonceSize         = 12
+	tagSize           = 16
+	minBinaryDataSize = nonceSize + tagSize
+
 	maxUserDataSize   = 64 * 1024
 	maxBinaryDataSize = 2 * 1024 * 1024
 )
@@ -182,7 +185,7 @@ func validateUserData(
 		return entities.ErrInvalidUserDataType
 	}
 
-	if len(encryptedData) == 0 {
+	if len(encryptedData) < tagSize {
 		return entities.ErrInvalidEncryptedData
 	}
 
@@ -195,6 +198,11 @@ func validateUserData(
 	}
 
 	if dataType == entities.UserDataTypeBinary {
+		if len(binaryData) != 0 &&
+			len(binaryData) < minBinaryDataSize {
+			return entities.ErrInvalidBinaryData
+		}
+
 		if len(binaryData) > maxBinaryDataSize {
 			return entities.ErrUserDataTooLarge
 		}

@@ -443,7 +443,7 @@ const file_proto_auth_proto_rawDesc = "" +
 	"\bRegister\x12\x1b.gophkeeper.RegisterRequest\x1a\x1c.gophkeeper.RegisterResponse\x12<\n" +
 	"\x05Login\x12\x18.gophkeeper.LoginRequest\x1a\x19.gophkeeper.LoginResponse\x12B\n" +
 	"\aRefresh\x12\x1a.gophkeeper.RefreshRequest\x1a\x1b.gophkeeper.RefreshResponse\x12?\n" +
-	"\x06Logout\x12\x19.gophkeeper.LogoutRequest\x1a\x1a.gophkeeper.LogoutResponseB%Z#github.com/bazueva/gophkeeper/protob\x06proto3"
+	"\x06Logout\x12\x19.gophkeeper.LogoutRequest\x1a\x1a.gophkeeper.LogoutResponseB&Z$github.com/bazueva/goph-keeper/protob\x06proto3"
 
 var (
 	file_proto_auth_proto_rawDescOnce sync.Once

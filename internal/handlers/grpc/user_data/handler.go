@@ -200,7 +200,7 @@ func (h *handler) UpdateUserData(
 	}
 
 	dataID, err := uuid.Parse(req.GetUserDataId())
-	if err != nil {
+	if err != nil || dataID == uuid.Nil {
 		return nil, entities.ErrInvalidUserDataID
 	}
 
@@ -237,7 +237,7 @@ func (h *handler) DeleteUserData(
 	}
 
 	dataID, err := uuid.Parse(req.GetUserDataId())
-	if err != nil {
+	if err != nil || dataID == uuid.Nil {
 		return nil, entities.ErrInvalidUserDataID
 	}
 

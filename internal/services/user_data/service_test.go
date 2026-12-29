@@ -18,9 +18,9 @@ func TestCreateUserData(t *testing.T) {
 	t.Parallel()
 
 	userID := int64(1)
-	encryptedData := []byte("encrypted-data")
-	binaryData := []byte("encrypted-binary-data")
-	nonce := make([]byte, nonceSize)
+	encryptedData := make([]byte, 32)
+	binaryData := make([]byte, 64)
+	nonce := make([]byte, 12)
 	filePath := "test.bin"
 
 	dataID := uuid.New()
@@ -881,8 +881,8 @@ func TestUpdateUserDataValidation(t *testing.T) {
 	dataID := uuid.New()
 	version := uint32(1)
 
-	encryptedData := []byte("encrypted-data")
-	nonce := make([]byte, nonceSize)
+	encryptedData := make([]byte, 32)
+	nonce := make([]byte, 12)
 	filePath := "123456789.bin"
 
 	tests := []struct {
@@ -1035,6 +1035,71 @@ func TestUpdateUserDataValidation(t *testing.T) {
 			repository.AssertNumberOfCalls(t, "Update", 0)
 			fileStorage.AssertNumberOfCalls(t, "Save", 0)
 			fileStorage.AssertNumberOfCalls(t, "Delete", 0)
+		})
+	}
+}
+
+func TestValidateUserDataEncryptedSizes(t *testing.T) {
+	t.Parallel()
+
+	encryptedData := make([]byte, 32)
+	nonce := make([]byte, 12)
+
+	tests := []struct {
+		name          string
+		dataType      entities.UserDataType
+		encryptedData []byte
+		binaryData    []byte
+		expectedErr   error
+	}{
+		{
+			name:          "valid encrypted data",
+			dataType:      entities.UserDataTypeText,
+			encryptedData: make([]byte, 16),
+		},
+		{
+			name:          "encrypted data too short",
+			dataType:      entities.UserDataTypeText,
+			encryptedData: make([]byte, 15),
+			expectedErr:   entities.ErrInvalidEncryptedData,
+		},
+		{
+			name:          "valid binary data",
+			dataType:      entities.UserDataTypeBinary,
+			encryptedData: encryptedData,
+			binaryData:    make([]byte, 28),
+		},
+		{
+			name:          "binary data too short",
+			dataType:      entities.UserDataTypeBinary,
+			encryptedData: encryptedData,
+			binaryData:    make([]byte, 27),
+			expectedErr:   entities.ErrInvalidBinaryData,
+		},
+		{
+			name:          "binary data not provided",
+			dataType:      entities.UserDataTypeBinary,
+			encryptedData: encryptedData,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			err := validateUserData(
+				tt.dataType,
+				tt.encryptedData,
+				nonce,
+				tt.binaryData,
+			)
+
+			if tt.expectedErr != nil {
+				require.ErrorIs(t, err, tt.expectedErr)
+				return
+			}
+
+			require.NoError(t, err)
 		})
 	}
 }

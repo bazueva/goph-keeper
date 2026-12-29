@@ -201,9 +201,11 @@ func TestAuthInterceptor(t *testing.T) {
 		sessionService := mocks.NewSessionService(t)
 		interceptor := NewAuthInterceptor(sessionService)
 
+		expectedErr := errors.New("database error")
+
 		sessionService.EXPECT().
 			ValidateSession(ctx, accessToken).
-			Return(entities.Session{}, errors.New("database error"))
+			Return(entities.Session{}, expectedErr)
 
 		handler := func(context.Context, any) (any, error) {
 			t.Fatal("handler must not be called")
@@ -213,7 +215,6 @@ func TestAuthInterceptor(t *testing.T) {
 		response, err := interceptor(ctx, request, info, handler)
 
 		require.Nil(t, response)
-		require.Equal(t, codes.Internal, status.Code(err))
-		require.Equal(t, "internal server error", status.Convert(err).Message())
+		require.ErrorIs(t, err, expectedErr)
 	})
 }

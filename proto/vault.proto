@@ -17,7 +17,10 @@ service VaultService {
 
 // CreateVaultRequest содержит данные для создания хранилища.
 message CreateVaultRequest {
+  // Зашифрованный Vault Key в формате nonce + ciphertext + tag.
   bytes encrypted_key = 1;
+
+  // Случайная соль для Argon2id размером 16 байт.
   bytes salt = 2;
 }
 

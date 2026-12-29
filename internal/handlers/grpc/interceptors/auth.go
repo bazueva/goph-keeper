@@ -44,7 +44,7 @@ func NewAuthInterceptor(sessionService SessionService) grpc.UnaryServerIntercept
 			)
 		}
 		if err != nil {
-			return nil, status.Error(codes.Internal, "internal server error")
+			return nil, err
 		}
 
 		ctx = authcontext.WithAuthData(ctx, authcontext.AuthData{
