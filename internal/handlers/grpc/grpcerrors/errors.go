@@ -5,6 +5,7 @@ package grpcerrors
 import (
 	"errors"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -17,12 +18,35 @@ func HydrateError(err error) error {
 		return nil
 
 	case errors.Is(err, entities.ErrInvalidAccessToken):
-		return status.Error(
+		return New(
 			codes.Unauthenticated,
-			entities.ErrInvalidAccessToken.Error(),
+			entities.ErrInvalidAccessToken,
+			proto.ErrorCode_ERROR_CODE_INVALID_ACCESS_TOKEN,
 		)
 
 	default:
 		return status.Error(codes.Internal, "internal server error")
 	}
+}
+
+// New создаёт gRPC-ошибку с кодом доменной ошибки.
+func New(
+	code codes.Code,
+	err error,
+	errorCode proto.ErrorCode,
+) error {
+	if err == nil {
+		return nil
+	}
+
+	st := status.New(code, err.Error())
+
+	stWithDetails, detailsErr := st.WithDetails(&proto.ErrorDetails{
+		Code: errorCode,
+	})
+	if detailsErr != nil {
+		return st.Err()
+	}
+
+	return stWithDetails.Err()
 }

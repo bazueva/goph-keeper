@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/bazueva/goph-keeper-proto/proto"
 	"github.com/bazueva/goph-keeper/internal/domain/entities"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
@@ -14,54 +15,82 @@ import (
 func TestHydrateError(t *testing.T) {
 	t.Parallel()
 
-	tests := []struct {
-		name            string
-		err             error
-		expectedCode    codes.Code
-		expectedMessage string
-	}{
-		{
-			name:         "nil error",
-			expectedCode: codes.OK,
-		},
-		{
-			name:            "invalid access token",
-			err:             entities.ErrInvalidAccessToken,
-			expectedCode:    codes.Unauthenticated,
-			expectedMessage: "invalid access token",
-		},
-		{
-			name: "wrapped error",
-			err: fmt.Errorf(
-				"validate access token: %w",
-				entities.ErrInvalidAccessToken,
-			),
-			expectedCode:    codes.Unauthenticated,
-			expectedMessage: "invalid access token",
-		},
-		{
-			name:            "internal error",
-			err:             errors.New("database error"),
-			expectedCode:    codes.Internal,
-			expectedMessage: "internal server error",
-		},
-	}
+	t.Run("nil error", func(t *testing.T) {
+		t.Parallel()
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
+		err := HydrateError(nil)
 
-			err := HydrateError(tt.err)
+		require.NoError(t, err)
+	})
 
-			if tt.err == nil {
-				require.NoError(t, err)
+	t.Run("invalid access token", func(t *testing.T) {
+		t.Parallel()
 
-				return
-			}
+		err := HydrateError(entities.ErrInvalidAccessToken)
 
-			require.Error(t, err)
-			require.Equal(t, tt.expectedCode, status.Code(err))
-			require.Equal(t, tt.expectedMessage, status.Convert(err).Message())
-		})
-	}
+		require.Error(t, err)
+
+		st := status.Convert(err)
+
+		require.Equal(t, codes.Unauthenticated, st.Code())
+		require.Equal(t, entities.ErrInvalidAccessToken.Error(), st.Message())
+
+		details := st.Details()
+
+		require.Len(t, details, 1)
+
+		errorDetails, ok := details[0].(*proto.ErrorDetails)
+
+		require.True(t, ok)
+		require.Equal(
+			t,
+			proto.ErrorCode_ERROR_CODE_INVALID_ACCESS_TOKEN,
+			errorDetails.GetCode(),
+		)
+	})
+
+	t.Run("wrapped invalid access token", func(t *testing.T) {
+		t.Parallel()
+
+		expectedErr := fmt.Errorf(
+			"validate session: %w",
+			entities.ErrInvalidAccessToken,
+		)
+
+		err := HydrateError(expectedErr)
+
+		require.Error(t, err)
+
+		st := status.Convert(err)
+
+		require.Equal(t, codes.Unauthenticated, st.Code())
+		require.Equal(t, entities.ErrInvalidAccessToken.Error(), st.Message())
+
+		details := st.Details()
+
+		require.Len(t, details, 1)
+
+		errorDetails, ok := details[0].(*proto.ErrorDetails)
+
+		require.True(t, ok)
+		require.Equal(
+			t,
+			proto.ErrorCode_ERROR_CODE_INVALID_ACCESS_TOKEN,
+			errorDetails.GetCode(),
+		)
+	})
+
+	t.Run("internal error", func(t *testing.T) {
+		t.Parallel()
+
+		err := HydrateError(errors.New("database connection failed"))
+
+		require.Error(t, err)
+
+		st := status.Convert(err)
+
+		require.Equal(t, codes.Internal, st.Code())
+		require.Equal(t, "internal server error", st.Message())
+		require.Empty(t, st.Details())
+	})
 }
