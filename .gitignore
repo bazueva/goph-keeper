@@ -30,5 +30,10 @@ go.work.sum
 .env
 
 # Editor/IDE
-# .idea/
+.idea/
 # .vscode/
+
+
+certs/server.key
+
+/data/files/
