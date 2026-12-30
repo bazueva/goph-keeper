@@ -98,6 +98,13 @@ func TestHydrateError(t *testing.T) {
 			expectedCode:    codes.Internal,
 			expectedMessage: "internal server error",
 		},
+		{
+			name:              "vault not found",
+			err:               entities.ErrVaultNotFound,
+			expectedCode:      codes.FailedPrecondition,
+			expectedErrorCode: proto.ErrorCode_ERROR_CODE_VAULT_NOT_FOUND,
+			expectedMessage:   entities.ErrVaultNotFound.Error(),
+		},
 	}
 
 	for _, tt := range tests {

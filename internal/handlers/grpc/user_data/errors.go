@@ -61,6 +61,13 @@ func HydrateError(err error) error {
 			proto.ErrorCode_ERROR_CODE_USER_DATA_VERSION_CONFLICT,
 		)
 
+	case errors.Is(err, entities.ErrVaultNotFound):
+		return grpcerrors.New(
+			codes.FailedPrecondition,
+			entities.ErrVaultNotFound,
+			proto.ErrorCode_ERROR_CODE_VAULT_NOT_FOUND,
+		)
+
 	default:
 		return grpcerrors.HydrateError(err)
 	}
